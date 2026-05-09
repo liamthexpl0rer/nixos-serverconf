@@ -1,0 +1,9 @@
+keys:
+  - &user_jlk age1ye8jld70ff6m8u6lk73n2tw82q556ad68mvu73srtgtuxl70kass5884nm
+  - &server_virtual-1 age1azj2fgejntx4276v4jqak2hc084ntdgcacd87uguc7ccrsqqm9hsurshqj
+creation_rules:
+  - path_regex: ./*
+    key_groups:
+      - age:
+          - *user_jlk
+          - *server_virtual-1

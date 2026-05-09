@@ -1,0 +1,58 @@
+global:
+  sendAnonymousUsage: false
+
+accessLog:
+  filePath: "/var/log/traefik/access.log"
+
+api:
+  dashboard: false
+  insecure: false
+  debug: false
+
+experimental:
+  plugins:
+    crowdsec-bouncer:
+      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+      version: v1.6.0
+    geoblock:
+      moduleName: github.com/PascalMinder/geoblock
+      version: v0.2.5
+
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      middlewares:
+        - default@file
+
+  websecure:
+    address: ":443"
+    http:
+      middlewares:
+        - default@file
+
+serversTransport:
+  insecureSkipVerify: true
+
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    network: frontend
+  file:
+    directory: "/conf"
+    watch: true
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      storage: /certs/acme.json
+      caServer: https://acme-v02.api.letsencrypt.org/directory
+      httpchallenge:
+        entrypoint: web
+  letsencrypt-staging:
+    acme:
+      storage: /certs/acme.json
+      caServer: https://acme-staging-v02.api.letsencrypt.org/directory
+      httpchallenge:
+        entrypoint: web
