@@ -31,7 +31,7 @@
       ];
       volumes = [
         "/opt/docker/duplicati:/config:rw"
-        "/root/backups:/source/backup:rw"
+        "/opt/backups:/source/backup:ro"
         "/opt/docker:/source/docker:ro"
       ];
       labels = {
