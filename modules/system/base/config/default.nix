@@ -10,8 +10,17 @@
     # Use latest kernel.
     boot.kernelPackages = pkgs.linuxPackages_latest;
 
-    # Automatic Updates
-    system.autoUpgrade.enable = true;
+    # Automatic rebuild on git changes (every 5min)
+    systemd.timers.git-updater = {
+      wantedBy = ["timers.target"];
+      timerConfig.OnUnitInactiveSec = 3600;
+    };
+    systemd.services.git-updater = {
+      serviceConfig.Type = "oneshot";
+      script = ''
+        cd /l14m/nixos-serverconf && git pull && nixos-rebuild switch --flake ./ --impure
+      '';
+    };
 
     # Automatic garbage collection
     nix.gc = {
