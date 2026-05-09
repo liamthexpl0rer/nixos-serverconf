@@ -139,12 +139,12 @@
         "${config.sops.templates."docker-authentik.env".path}"
       ];
       volumes = [
-        "/root/docker/data/certs:/certs:rw"
-        "/root/docker/data/custom-templates:/templates:rw"
-        "/root/docker/data/media:/media:rw"
+        "/opt/docker/authentik/data/custom-templates:/templates:rw"
+        "/opt/docker/authentik/media:/media:rw"
         "/var/run/docker.sock:/var/run/docker.sock:ro"
       ];
       networks = [
+        "db-net"
         "authentik_backend"
       ];
       cmd = [ "worker" ];

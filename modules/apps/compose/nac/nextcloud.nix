@@ -15,7 +15,7 @@
         "nak-nextcloud/trusted-domains" = { };
         "nak-nextcloud/mail/domain" = { };
         "nak-nextcloud/mail/from-address" = { };
-        "nextcloud/postgresql/password" = { };
+        "nak-nextcloud/postgresql/password" = { };
 
         # Onlyoffice configuration
         "nak-onlyoffice/domain" = { };
@@ -23,27 +23,27 @@
       };
       # Environment files
       templates = {
-        "docker-nextcloud.env".context = ''
+        "docker-nextcloud.env".content = ''
           MAIL_DOMAIN=${config.sops.placeholder."nak-nextcloud/mail/domain"}
           MAIL_FROM_ADDRESS=${config.sops.placeholder."nak-nextcloud/mail/from-address"}
-          NEXTCLOUD_TRUSTED_DOMAINS=${config.sops.placeholder."nextcloud/trusted-domains"}
-          OVERWRITECLIURL=https://${config.sops.placeholder."nextcloud/domain"}
-          OVERWRITEHOST=${config.sops.placeholder."nextcloud/domain"}
+          NEXTCLOUD_TRUSTED_DOMAINS=${config.sops.placeholder."nak-nextcloud/trusted-domains"}
+          OVERWRITECLIURL=https://${config.sops.placeholder."nak-nextcloud/domain"}
+          OVERWRITEHOST=${config.sops.placeholder."nak-nextcloud/domain"}
           OVERWRITEPROTOCOL=https
           POSTGRES_DB=nextcloud
           POSTGRES_HOST=postgres
-          POSTGRES_PASSWORD=${config.sops.placeholder."nextcloud/postgresql/password"}
+          POSTGRES_PASSWORD=${config.sops.placeholder."nak-nextcloud/postgresql/password"}
           POSTGRES_USER=nextcloud
           REDIS_HOST=redis
           SMTP_HOST=${config.sops.placeholder."mail/smtp/host"}
-          SMTP_NAME=smtp-mailer
+          SMTP_NAME=${config.sops.placeholder."mail/smtp/username"}
           SMTP_PASSWORD=${config.sops.placeholder."mail/smtp/password"}
           SMTP_PORT=${config.sops.placeholder."mail/smtp/port"}
           SMTP_SECURE=tls
           TRUSTED_PROXIES=172.19.0.3/16
           TZ=Europe/Berlin
         '';
-        "docker-onlyoffice.env".context = ''
+        "docker-onlyoffice.env".content = ''
           JWT_HEADER=Authorization
           JWT_SECRET=${config.sops.placeholder."nak-onlyoffice/jwt-secret"}
         '';
@@ -61,15 +61,14 @@
     virtualisation.oci-containers.containers."nextcloud-cron" = {
       image = "nextcloud:latest";
       volumes = [
-        "/etc/localtime:/etc/localtime:ro"
         "/opt/docker/nextcloud:/var/www/html:rw"
       ];
       dependsOn = [
         "nextcloud-redis"
       ];
+      entrypoint = "/cron.sh";
       log-driver = "journald";
       extraOptions = [
-        "--entrypoint=[\"/cron.sh\"]"
         "--network-alias=cron"
         "--network=db-net"
         "--network=nextcloud_backend"
@@ -178,7 +177,7 @@
         "traefik.http.middlewares.nextcloud_redirectregex.redirectregex.replacement" = "https://\${1}/remote.php/dav";
         "traefik.http.routers.nextcloud.entrypoints" = "websecure";
         "traefik.http.routers.nextcloud.middlewares" = "nextcloud_redirectregex@docker, default@file";
-        "traefik.http.routers.nextcloud.rule" = "Host(`$(cat ${config.sops.secrets."nak-nextcloud/domain".path})`)";
+        "traefik.http.routers.nextcloud.rule" = "Host(`${builtins.readFile config.sops.secrets."nak-nextcloud/domain".path}`)";
         "traefik.http.routers.nextcloud.tls" = "true";
         "traefik.http.routers.nextcloud.tls.certresolver" = "letsencrypt";
         "traefik.http.services.nextcloud.loadbalancer.server.port" = "80";

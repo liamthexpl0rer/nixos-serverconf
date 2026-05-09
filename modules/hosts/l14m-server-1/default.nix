@@ -11,24 +11,24 @@
         l14m
 
         # --- Maintenance docker containers ---
-        # duplicati
+        duplicati
         traefik
-        # crowdsec
+        crowdsec
         watchtower
 
         # --- Database docker containers ---
-        # postgres
+        postgres
 
         # --- Service docker containers ---
-        # authentik
+        authentik
         # headscale
         # gitea-runner
         # linkstack
         # synapse
-        # vaultwarden
+        vaultwarden
 
         # --- NAC docker containers ---
-        # nextcloud
+        nextcloud
         # owncast
 
     ]);

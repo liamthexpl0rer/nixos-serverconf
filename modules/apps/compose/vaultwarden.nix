@@ -17,7 +17,7 @@
       # Environment file
       templates."docker-vaultwarden.env".content = ''
         DATABASE_URL=${config.sops.placeholder."vaultwarden/database-url"}
-        DOMAIN=${config.sops.placeholder."vaultwarden/domain"}
+        DOMAIN=https://${config.sops.placeholder."vaultwarden/domain"}
         RUST_BACKTRACE=1
         SIGNUPS_ALLOWED=false
         SIGNUPS_VERIFY=true
@@ -44,7 +44,7 @@
         "${config.sops.templates."docker-vaultwarden.env".path}"
       ];
       volumes = [
-        "/root/docker/vaultwarden:/data:rw"
+        "/opt/docker/vaultwarden:/data:rw"
       ];
       labels = {
         "traefik.enable" = "true";
@@ -58,8 +58,7 @@
       log-driver = "journald";
       extraOptions = [
         "--hostname=vaultwarden-server"
-        "--network-alias=server"
-        "--network=backend"
+        "--network=db-net"
         "--network=frontend"
       ];
     };
@@ -76,20 +75,6 @@
       wantedBy = [
         "docker-compose-vaultwarden-root.target"
       ];
-    };
-
-    # Volumes
-    systemd.services."docker-volume-vaultwarden_database_vol" = {
-      path = [ pkgs.docker ];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
-      script = ''
-        docker volume inspect vaultwarden_database_vol || docker volume create vaultwarden_database_vol
-      '';
-      partOf = [ "docker-compose-vaultwarden-root.target" ];
-      wantedBy = [ "docker-compose-vaultwarden-root.target" ];
     };
 
     # Root service
