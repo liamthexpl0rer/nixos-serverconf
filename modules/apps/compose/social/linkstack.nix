@@ -41,7 +41,7 @@
         "traefik.http.routers.linkstack.rule" = "Host(`${builtins.readFile config.sops.secrets."linkstack/domain".path}`)";
         "traefik.http.routers.linkstack.tls" = "true";
         "traefik.http.routers.linkstack.tls.certresolver" = "letsencrypt";
-        "traefik.http.services.linkstack.loadbalancer.server.port" = "80";
+        "traefik.http.services.linkstack.loadbalancer.server.port" = "443";
         "traefik.http.services.linkstack.loadbalancer.server.scheme" = "https";
       };
       log-driver = "journald";
