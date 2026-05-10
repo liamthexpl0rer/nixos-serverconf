@@ -22,7 +22,7 @@
         "VERSION" = "1.21.9";
       };
       volumes = [
-        "/opt/docker/minecraft:/data:rw"
+        "/opt/docker/minecraft/data1:/data:rw"
       ];
       ports = [
         "19132:19132/udp"
