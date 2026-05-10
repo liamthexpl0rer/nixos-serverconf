@@ -20,7 +20,7 @@
         "TZ" = "Europe/Berlin";
       };
       volumes = [
-        "/opt/headscale/conf:/etc/headscale:rw"
+        "/opt/docker/headscale/conf:/etc/headscale:rw"
         "/opt/docker/headscale/data:/var/lib/headscale:rw"
       ];
       cmd = [ "serve" ];
