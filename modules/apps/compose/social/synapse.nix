@@ -25,7 +25,7 @@
     virtualisation.oci-containers.containers."synapse-nginx" = {
       image = "nginx:1.22.0";
       volumes = [
-        "/opt/docker/synapse/nginx:/etc/nginx/conf.d/default.conf:rw"
+        "/opt/docker/synapse/nginx:/etc/nginx/conf.d:rw"
       ];
       labels = {
         "traefik.enable" = "true";

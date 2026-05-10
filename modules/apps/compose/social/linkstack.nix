@@ -47,7 +47,6 @@
       log-driver = "journald";
       extraOptions = [
         "--hostname=linkstack"
-        "--network-alias=server"
         "--network=frontend"
       ];
     };

@@ -23,8 +23,8 @@
         authentik
         headscale
         gitea-runner
-        # linkstack
-        # synapse
+        linkstack
+        synapse
         vaultwarden
 
         # --- NAC docker containers ---
