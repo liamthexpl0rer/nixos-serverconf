@@ -19,13 +19,17 @@
         # --- Database docker containers ---
         postgres
 
-        # --- Service docker containers ---
+        # --- Core services ---
         authentik
         headscale
-        gitea-runner
-        linkstack
         synapse
+
+        # --- Optional services ---
+        gitea-runner
         vaultwarden
+        linkstack
+        # minecraft
+        # mumble
 
         # --- NAC docker containers ---
         nextcloud
