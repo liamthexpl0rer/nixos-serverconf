@@ -13,6 +13,7 @@
     # Automatic rebuild on git changes (every 5min)
     systemd.timers.git-updater = {
       wantedBy = ["timers.target"];
+      partOf = [ "git-updater.service" ];
       timerConfig = {
         OnBootSec = "5min";
         OnUnitInactiveSec = 3600;

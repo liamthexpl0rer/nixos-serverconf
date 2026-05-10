@@ -4,6 +4,7 @@
     # Backup job
     systemd.timers.pg-backupper = {
       wantedBy = ["timers.target"];
+      partOf = [ "pg-backupper.service" ];
       timerConfig.OnCalendar = "daily";
     };
     systemd.services.pg-backupper = {
