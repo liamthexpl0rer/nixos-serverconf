@@ -22,7 +22,7 @@
     systemd.services.git-updater = {
       serviceConfig.Type = "oneshot";
       script = ''
-        cd /l14m/nixos-serverconf && git pull && nixos-rebuild switch --flake ./ --impure
+        cd /home/l14m/nixos-serverconf && git pull && nixos-rebuild switch --flake ./ --impure
       '';
     };
 
