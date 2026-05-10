@@ -21,15 +21,15 @@
 
         # --- Service docker containers ---
         authentik
-        # headscale
-        # gitea-runner
+        headscale
+        gitea-runner
         # linkstack
         # synapse
         vaultwarden
 
         # --- NAC docker containers ---
         nextcloud
-        # owncast
+        owncast
 
     ]);
 
@@ -39,6 +39,9 @@
       ];
       home.stateVersion = "25.11";
     };
+
+    # Disable firewall
+    networking.firewall.enable = false;
 
     # This value determines the NixOS release from which the default
     # settings for stateful data, like file locations and database versions

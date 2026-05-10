@@ -20,8 +20,8 @@
         "TZ" = "Europe/Berlin";
       };
       volumes = [
-        "${config.sops.templates."headscale.yaml".path}:/etc/headscale/config.yaml:ro"
-        "/opt/docker/headscale:/var/lib/headscale:rw"
+        "/opt/headscale/conf:/etc/headscale:rw"
+        "/opt/docker/headscale/data:/var/lib/headscale:rw"
       ];
       cmd = [ "serve" ];
       labels = {
@@ -60,8 +60,9 @@
         "TZ" = "Europe/Berlin";
       };
       volumes = [
-        "${config.sops.templates."headplane.yaml".path}:/etc/headplane/config.yaml:ro"
-        "/opt/docker/headplane:/var/lib/headplane:rw"
+        "/opt/docker/headplane/conf:/etc/headplane:rw"
+        "/opt/docker/headscale/conf:/etc/headscale:rw"
+        "/opt/docker/headplane/data:/var/lib/headplane:rw"
         "/var/run/docker.sock:/var/run/docker.sock:rw"
       ];
       labels = {

@@ -1,5 +1,5 @@
 {
-  flake.nixos.modules.synapse = { pkgs, config, lib, ... }: {
+  flake.modules.nixos.synapse = { pkgs, config, lib, ... }: {
     # SOPS secrets
     sops = {
       secrets = {
@@ -8,7 +8,7 @@
         "synapse/server-name" = { };
       };
       # Environment file
-      templates."docker-synapse.env".context = ''
+      templates."docker-synapse.env".content = ''
         SYNAPSE_REPORT_STATS=no
         SYNAPSE_SERVER_NAME=${config.sops.placeholder."synapse/server-name"}
       '';
@@ -25,12 +25,12 @@
     virtualisation.oci-containers.containers."synapse-nginx" = {
       image = "nginx:1.22.0";
       volumes = [
-        "${config.sops.templates."docker-synapse/nginx.conf".path}:/etc/nginx/conf.d/default.conf:ro"
+        "/opt/docker/synapse/nginx:/etc/nginx/conf.d/default.conf:rw"
       ];
       labels = {
         "traefik.enable" = "true";
         "traefik.http.routers.matrix-fed.entrypoints" = "websecure";
-        "traefik.http.routers.matrix-fed.rule" = "Host(`${builtins.readFile config.sops.secrets."synapse /domain".path}`)";
+        "traefik.http.routers.matrix-fed.rule" = "Host(`${builtins.readFile config.sops.secrets."synapse/server-name".path}`)";
         "traefik.http.routers.matrix-fed.tls" = "true";
         "traefik.http.routers.matrix-fed.tls.certresolver" = "letsencrypt";
       };
@@ -60,15 +60,12 @@
         "${config.sops.templates."docker-synapse.env".path}"
       ];
       volumes = [
-        "/opt/docker/synapse/media_store:/media_store:rw"
-        "${config.sops.templates."docker-synapse/homeserver.yaml".path}:/data/homeserver.yaml:ro"
-        "${config.sops.templates."docker-synapse/log.config".path}:/data/log.config:ro"
-        "${config.sops.templates."docker-synapse/signing.key".path}:/data/signing.key:ro"
+        "/opt/docker/synapse/data:/data:rw"
       ];
       labels = {
         "traefik.enable" = "true";
         "traefik.http.routers.synapse.entrypoints" = "websecure";
-        "traefik.http.routers.synapse.rule" = "Host(`$(cat ${config.sops.secrets."synapse/domain".path})`)";
+        "traefik.http.routers.synapse.rule" = "Host(`${builtins.readFile config.sops.secrets."synapse/domain".path}`)";
         "traefik.http.routers.synapse.service" = "synapse";
         "traefik.http.routers.synapse.tls" = "true";
         "traefik.http.routers.synapse.tls.certresolver" = "letsencrypt";
