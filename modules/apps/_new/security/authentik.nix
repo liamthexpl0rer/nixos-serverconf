@@ -1,17 +1,17 @@
 {
-  # Needs testing! It seems, that data is stored in /var/lib/authentik and cannot be changed to /opt/apps/authentik.
+  # Needs testing! It seems, that data is stored in /var/lib/authentik and cannot be changed to /opt/apps/authentik
   flake.modules.nixos.authentik = { config, ... }: {
     # SOPS secrets
     sops = {
       secrets = {
-        # SMTP mail configuration
+        # SMTP mail
         "mail/smtp/from" = { };
         "mail/smtp/host" = { };
         "mail/smtp/port" = { };
         "mail/smtp/username" = { };
         "mail/smtp/password" = { };
 
-        # Authentik configuration
+        # Authentik
         "authentik/domain" = { };
         "authentik/secret" = { };
         "authentik/postgresql/password" = { };
@@ -43,8 +43,8 @@
     # Configuration
     services.authentik = {
       enable = true;
-      environmentFile = "${config.sops.templates."docker-authentik.env".path}";
       tz = "Europe/Berlin";
+      environmentFile = "${config.sops.templates."docker-authentik.env".path}";
     };
 
     # Traefik Proxy
