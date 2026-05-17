@@ -40,7 +40,7 @@
         "${config.sops.templates."docker-postgres.env".path}"
       ];
       volumes = [
-        "/root/docker/postgres:/var/lib/postgresql:rw"
+        "/opt/docker/postgres:/var/lib/postgresql:rw"
       ];
       log-driver = "journald";
       extraOptions = [
