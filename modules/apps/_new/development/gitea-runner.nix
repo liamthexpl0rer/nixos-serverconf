@@ -8,7 +8,7 @@
     services.gitea-actions-runner.instances = {
       "l14m-codeberg-1" = {
         enable = true;
-        url = ""; # URL must be extracted from _secrets.yaml
+        url = "https://codeberg.org";
         token = "${config.sops.secrets."git-runner/token"}";
         labels = [
           "ubuntu-latest:docker://ubuntu:latest"
