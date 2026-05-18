@@ -1,6 +1,6 @@
 { config, pkgs, ... }: {
 
-  flake.modules.nixos."hosts/l14m-server-1" = { pkgs, ... }: {
+  flake.modules.nixos."hosts/l14m-server-2" = { pkgs, ... }: {
     imports = [
       # Include the results of the hardware scan.
       ./_hardware-configuration.nix
