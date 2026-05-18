@@ -1,6 +1,10 @@
 {
   # Needs testing! It seems, that data is stored in /var/lib/authentik and cannot be changed to /opt/apps/authentik
-  flake.modules.nixos.authentik = { config, ... }: {
+  flake.modules.nixos.authentik = { inputs, config, ... }: {
+    imports = [
+      inputs.authentik-nix.nixosModules.default
+    ];
+
     # SOPS secrets
     sops = {
       secrets = {
@@ -43,7 +47,6 @@
     # Configuration
     services.authentik = {
       enable = true;
-      tz = "Europe/Berlin";
       environmentFile = "${config.sops.templates."docker-authentik.env".path}";
     };
 

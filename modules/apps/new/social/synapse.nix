@@ -126,19 +126,63 @@
       };
     };
 
+    # NGINX Configuration
+    services.nginx = {
+      enable = true;
+
+      virtualHosts.localhost = {
+        listen = [
+          {
+            addr = "127.0.0.1";
+            port = 8888;
+          }
+        ];
+
+        locations = {
+          "/.well-known/matrix/server" = {
+            extraConfig = ''
+              access_log off;
+              add_header Access-Control-Allow-Origin *;
+              default_type application/json;
+              return 200 '{"m.server": "${config.sops.secrets."synapse/domain"}:443"}';
+            '';
+          };
+          "/.well-known/matrix/client" = {
+            extraConfig = ''
+              access_log off;
+              add_header Access-Control-Allow-Origin *;
+              default_type application/json;
+              return 200 '{
+                 "m.homeserver": {
+                      "base_url": "https://${config.sops.secrets."synapse/domain"}"
+                 }
+              }';
+            '';
+          };
+        };
+      };
+    };
+
     # Traefik Proxy
     services.traefik.dynamicConfigOptions = {
       http = {
-        # Synapse router
-        routers.synapse = {
-          service = "synapse";
-          entrypoints = "websecure";
-          rule = "Host(`${config.sops.secrets."synapse/domain"}`)";
-          tls.certresolver = "letsencrypt";
+        routers = {
+          synapse-server = {
+            service = "synapse-server";
+            entrypoints = "websecure";
+            rule = "Host(`${config.sops.secrets."synapse/domain"}`)";
+            tls.certresolver = "letsencrypt";
+          };
+          synapse-nginx = {
+            service = "synapse-server";
+              entrypoints = "websecure";
+              rule = "Host(`${config.sops.secrets."synapse/server_name"}`)";
+              tls.certresolver = "letsencrypt";
+          };
         };
 
-        # Synapse service
-        services.synapse.loadbalancer.servers.url = "http://127.0.0.1:8008";
+        services.synapse-server.loadbalancer.servers.url = "http://127.0.0.1:8008";
+        services.synapse-nginx.loadbalancer.servers.url = "http://127.0.0.1:8888";
       };
     };
   };

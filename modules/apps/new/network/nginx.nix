@@ -11,7 +11,7 @@
 
       virtualHosts.localhost = {
         config = ''
-          listen    127.0.0.1:8888 default_server;
+          listen 127.0.0.1:8888 default_server;
         '';
 
         locations = {

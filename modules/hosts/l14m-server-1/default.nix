@@ -10,13 +10,14 @@
         # --- Users ---
         l14m
 
-        # --- Maintenance docker containers ---
+        # --- Maintenance services ---
+        vm-guest
+
         duplicati
         traefik
         crowdsec
-        watchtower
 
-        # --- Database docker containers ---
+        # --- Databases ---
         postgres
 
         # --- Core services ---
@@ -31,10 +32,9 @@
         # minecraft
         # mumble
 
-        # --- NAC docker containers ---
+        # --- NAC services ---
         nextcloud
         owncast
-
     ]);
 
     home-manager.users.l14m = {

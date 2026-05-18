@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.headplane = {
+  flake.modules.nixos.headplane = { config, ... }: {
     # SOPS secrets
     sops.secrets = {
       "headscale/domain" = { };
@@ -33,15 +33,13 @@
     # Traefik Proxy
     services.traefik.dynamicConfigOptions = {
       http = {
-        # Headplane router
-        routers.headplane = {
+        routers.vaultwarden = {
           service = "headplane";
           entrypoints = "websecure";
-          rule = "Host(`${config.sops.secrets."headscale/domain"}`) && PathPrefix(`/admin`)";
+          rule = "Host(`${config.sops.secrets."headplane/domain"}`)";
           tls.certresolver = "letsencrypt";
         };
 
-        # Headplane service
         services.headplane.loadbalancer.servers.url = "http://127.0.0.1:3000";
       };
     };

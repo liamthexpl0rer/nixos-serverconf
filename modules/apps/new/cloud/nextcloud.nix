@@ -31,7 +31,7 @@
           OVERWRITEHOST=${config.sops.placeholder."nak-nextcloud/domain"}
           OVERWRITEPROTOCOL=https
           POSTGRES_DB=nextcloud
-          POSTGRES_HOST=postgres
+          POSTGRES_HOST=host.docker.internal
           POSTGRES_PASSWORD=${config.sops.placeholder."nak-nextcloud/postgresql/password"}
           POSTGRES_USER=nextcloud
           REDIS_HOST=redis
@@ -70,8 +70,8 @@
       log-driver = "journald";
       extraOptions = [
         "--network-alias=cron"
-        "--network=db-net"
         "--network=nextcloud_backend"
+        "--add-host=host.docker.internal:host-gateway"
       ];
     };
     systemd.services."docker-nextcloud-cron" = {
@@ -99,18 +99,12 @@
       environmentFiles = [
         "${config.sops.templates."docker-onlyoffice.env".path}"
       ];
-      labels = {
-        "traefik.enable" = "true";
-        "traefik.http.routers.onlyoffice.entrypoints" = "websecure";
-        "traefik.http.routers.onlyoffice.rule" = "Host(`${builtins.readFile config.sops.secrets."nak-onlyoffice/domain".path}`)";
-        "traefik.http.routers.onlyoffice.tls" = "true";
-        "traefik.http.routers.onlyoffice.tls.certresolver" = "letsencrypt";
-        "traefik.http.services.onlyoffice.loadbalancer.server.port" = "80";
-      };
+      ports = [
+        "127.0.0.1:8087:80"
+      ];
       log-driver = "journald";
       extraOptions = [
         "--network-alias=onlyoffice"
-        "--network=frontend"
         "--network=nextcloud_backend"
       ];
     };
@@ -170,27 +164,17 @@
       volumes = [
         "/opt/docker/nextcloud:/var/www/html:rw"
       ];
-      labels = {
-        "traefik.enable" = "true";
-        "traefik.http.middlewares.nextcloud_redirectregex.redirectregex.permanent" = "true";
-        "traefik.http.middlewares.nextcloud_redirectregex.redirectregex.regex" = "https://(.*)/.well-known/(?:card|cal)dav";
-        "traefik.http.middlewares.nextcloud_redirectregex.redirectregex.replacement" = "https://\${1}/remote.php/dav";
-        "traefik.http.routers.nextcloud.entrypoints" = "websecure";
-        "traefik.http.routers.nextcloud.middlewares" = "nextcloud_redirectregex@docker, default@file";
-        "traefik.http.routers.nextcloud.rule" = "Host(`${builtins.readFile config.sops.secrets."nak-nextcloud/domain".path}`)";
-        "traefik.http.routers.nextcloud.tls" = "true";
-        "traefik.http.routers.nextcloud.tls.certresolver" = "letsencrypt";
-        "traefik.http.services.nextcloud.loadbalancer.server.port" = "80";
-      };
+      ports = [
+        "127.0.0.1:8086:80"
+      ];
       dependsOn = [
         "nextcloud-redis"
       ];
       log-driver = "journald";
       extraOptions = [
         "--network-alias=server"
-        "--network=db-net"
-        "--network=frontend"
         "--network=nextcloud_backend"
+        "--add-host=host.docker.internal:host-gateway"
       ];
     };
     systemd.services."docker-nextcloud-server" = {
