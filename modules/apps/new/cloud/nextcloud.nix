@@ -28,7 +28,7 @@
     services.nextcloud = {
       enable = true;
       home = "/opt/apps/nextcloud";
-      hostName = "${config.sops.secrets."nak-nextcloud/domain"}";
+      hostName = config.sops.secrets."nak-nextcloud/domain";
 
       # Auto updates
       autoUpdateApps = {
