@@ -5,7 +5,7 @@
       "headscale/domain" = { };
       "headscale/oidc/issuer" = { };
       "headscale/oidc/client_id" = { };
-      "headscale/oidc/client_secret" = { owner = "headscale"; };
+      "headscale/oidc/client_secret" = { };
     };
 
     services.headscale = {
@@ -36,8 +36,8 @@
 
         # OIDC configuration
         oidc = {
-          issuer = "${config.sops.secrets."headscale/oidc/issuer"}";
-          client_id = "${config.sops.secrets."headscale/oidc/client_id"}";
+          issuer = "${config.sops.secrets."headscale/oidc/issuer".path}";
+          client_id = "${config.sops.secrets."headscale/oidc/client_id".path}";
           client_secret_path = "${config.sops.secrets."headscale/oidc/issuer".path}";
         };
       };
@@ -50,7 +50,7 @@
         routers.headscale = {
           service = "headscale";
           entrypoints = "websecure";
-          rule = "Host(`${config.sops.secrets."headscale/domain"}`)";
+          rule = "Host(`headscale.${config.my.domain}`)";
           tls.certresolver = "letsencrypt";
         };
 

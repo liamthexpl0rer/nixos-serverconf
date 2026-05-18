@@ -16,7 +16,6 @@
 
     services.vaultwarden = {
       enable = true;
-      backupDir = "/opt/backup/vaultwarden";
       dbBackend = "postgresql";
       domain = "${config.sops.placeholder."vaultwarden/domain"}";
 

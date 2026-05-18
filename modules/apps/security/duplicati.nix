@@ -20,7 +20,7 @@
         routers.duplicati = {
           service = "duplicati";
           entrypoints = "websecure";
-          rule = "Host(`${config.sops.secrets."duplicati/domain"}`)";
+          rule = "Host(`${config.sops.placeholder."duplicati/domain"}`)";
           middlewares = [
             "authentik@file"
             "crowdsec@file"

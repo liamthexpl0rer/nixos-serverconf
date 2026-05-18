@@ -9,7 +9,7 @@
       "l14m-codeberg-1" = {
         enable = true;
         url = "https://codeberg.org";
-        token = "${config.sops.secrets."git-runner/token"}";
+        tokenFile = "${config.sops.secrets."git-runner/token".path}";
         labels = [
           "ubuntu-latest:docker://ubuntu:latest"
         ];

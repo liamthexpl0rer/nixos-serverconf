@@ -2,14 +2,14 @@
   flake.modules.nixos.traefik = { config, ... }: {
     # SOPS secrets
     sops.secrets = {
-      "crowdsec/bouncer-key-traefik" = { };
+      "crowdsec/bouncer-key-traefik" = { owner = "traefik"; };
     };
 
     # Crowdsec middleware
     services.traefik.dynamicConfigOptions = {
       http.middlewares.crowdsec.plugin.crowdsec-bouncer = {
         enabled = true;
-        crowdseclapikey = "${config.sops.secrets."crowdsec/bouncer-key-traefik"}";
+        crowdseclapikey = config.sops.placeholder."crowdsec/bouncer-key-traefik";
         forwardedHeadersCustomName = "X-Real-Ip";
 
         # IP ranges for BunnyCDN

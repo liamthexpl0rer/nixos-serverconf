@@ -14,7 +14,6 @@
         traefik
         crowdsec
         owncast
-        watchtower
     ]);
 
     home-manager.users.l14m = {

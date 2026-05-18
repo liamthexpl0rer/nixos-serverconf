@@ -3,7 +3,7 @@
   disko.devices = {
     disk = {
       main = {
-        device = "/dev/vda";
+        device = lib.mkDefault "/dev/vda";
         type = "disk";
         content = {
           type = "gpt";

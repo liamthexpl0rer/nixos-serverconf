@@ -17,6 +17,7 @@
     services.postgresqlBackup = {
       enable = true;
       location = "/opt/backup/postgresql";
+      backupAll = true;
     };
   };
 }

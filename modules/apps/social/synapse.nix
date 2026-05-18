@@ -10,8 +10,6 @@
       "mail/smtp/password" = { };
 
       # Synapse default
-      "synapse/domain" = { };
-      "synapse/server_name" = { };
       "synapse/postgresql/password" = { };
 
       # Synapse OIDC
@@ -31,9 +29,8 @@
 
       # Configuration
       settings = {
-        server_name = "${config.sops.secrets."synapse/server_name"}";
-        public_baseurl = "https://${config.sops.secrets."synapse/domain"}";
-        pid_file = "/opt/apps/matrix-synapse/homeserver.pid";
+        server_name = "test.liamthexpl0rer.de";
+        public_baseurl = "https://chat.test.liamthexpl0rer.de";
         listeners = [{
           port = 8008;
           resources = [{
@@ -52,7 +49,7 @@
             host = "127.0.0.1";
             dbname = "synapse";
             user = "synapse";
-            password = "${config.sops.secrets."synapse/postgresql/password"}";
+            password = config.sops.secrets."synapse/postgresql/password";
             cp_min = 5;
             cp_max = 10;
           };
@@ -60,10 +57,10 @@
 
         log_config = "/opt/apps/matrix-synapse/homeserver.log.config";
         media_store_path = "/opt/apps/matrix-synapse/media_store";
-        registration_shared_secret = "${config.sops.secrets."synapse/secret/registration_shared_secret"}";
+        registration_shared_secret = config.sops.secrets."synapse/secret/registration_shared_secret";
         report_stats = false;
-        macaroon_secret_key = "${config.sops.secrets."synapse/secret/macaroon_secret_key"}";
-        form_secret = "${config.sops.secrets."synapse/secret/form_secret"}";
+        macaroon_secret_key = config.sops.secrets."synapse/secret/macaroon_secret_key";
+        form_secret = config.sops.secrets."synapse/secret/form_secret";
         signing_key_path = "/opt/apps/matrix-synapse/homeserver.signing.key";
         trusted_key_servers = [{ server_name = "matrix.org"; }];
         max_event_delay_duration = "24h";
@@ -87,16 +84,16 @@
 
         # E-Mail
         email = {
-          smtp_host = "${config.sops.secrets."mail/smtp/host"}";
-          smtp_port = config.sops.secrets."mail/smtp/port";
-          smtp_user = "${config.sops.secrets."mail/smtp/username"}";
-          smtp_pass = "${config.sops.secrets."mail/smtp/password"}";
+          smtp_host = "smtp.lettermint.co";
+          smtp_port = 587;
+          smtp_user = config.sops.secrets."mail/smtp/username";
+          smtp_pass = config.sops.secrets."mail/smtp/password";
           require_transport_security = true;
           enable_tls = true;
           enable_notifs = true;
-          notif_from = "Your Friendly %(app)s homeserver <${config.sops.secrets."mail/smtp/from"}>";
+          notif_from = "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from}>";
           notif_for_new_users = false;
-          client_base_url = "https://${config.sops.secrets."synapse/domain"}";
+          client_base_url = "https://chat.${config.my.domain}";
           validation_token_lifetime = "15m";
           invite_client_location = "https://app.cinny.in";
         };
@@ -106,9 +103,9 @@
           idp_id = "authentik";
           idp_name = "Authentik";
           discover = true;
-          issuer = "${config.sops.secrets."synapse/oidc/issuer"}";
-          client_id = "${config.sops.secrets."synapse/oidc/client_id"}";
-          client_secret = "${config.sops.secrets."synapse/oidc/client_secret"}";
+          issuer = config.sops.secrets."synapse/oidc/issuer";
+          client_id = config.sops.secrets."synapse/oidc/client_id";
+          client_secret = config.sops.secrets."synapse/oidc/client_secret";
           scopes = [ "openid" "profile" "email" ];
           user_mapping_provider = {
             config = {
@@ -139,7 +136,7 @@
               access_log off;
               add_header Access-Control-Allow-Origin *;
               default_type application/json;
-              return 200 '{"m.server": "${config.sops.secrets."synapse/domain"}:443"}';
+              return 200 '{"m.server": "chat.test.liamthexpl0rer.de:443"}';
             '';
           };
           "/.well-known/matrix/client" = {
@@ -149,7 +146,7 @@
               default_type application/json;
               return 200 '{
                  "m.homeserver": {
-                      "base_url": "https://${config.sops.secrets."synapse/domain"}"
+                      "base_url": "https://chat.test.liamthexpl0rer"
                  }
               }';
             '';
@@ -173,13 +170,13 @@
           synapse-server = {
             service = "synapse-server";
             entrypoints = "websecure";
-            rule = "Host(`${config.sops.secrets."synapse/domain"}`)";
+            rule = "Host(`chat.test.liamthexpl0rer.de`)";
             tls.certresolver = "letsencrypt";
           };
           synapse-nginx = {
             service = "synapse-server";
               entrypoints = "websecure";
-              rule = "Host(`${config.sops.secrets."synapse/server_name"}`)";
+              rule = "Host(`test.liamthexpl0rer`)";
               tls.certresolver = "letsencrypt";
           };
         };
