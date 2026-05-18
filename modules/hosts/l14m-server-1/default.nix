@@ -37,6 +37,13 @@
         owncast
     ]);
 
+    home-manager.users.l14m = {
+      imports = with config.flake.modules.homeManager; [
+        base
+      ];
+      home.stateVersion = "25.11";
+    };
+
     # Disable firewall (ensure that you're using an network firewall!)
     networking.firewall.enable = false;
 
