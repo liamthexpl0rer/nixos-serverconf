@@ -18,11 +18,6 @@
       url = "github:nix-community/authentik-nix";
       inputs.flake-parts.follows = "flake-parts";
     };
-
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; }
