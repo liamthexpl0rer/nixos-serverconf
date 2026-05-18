@@ -159,7 +159,7 @@
     };
 
     # Postgres Configuration
-    services.postgres = {
+    services.postgresql = {
       enable = true;
 
       ensureUsers = [{ name = "synapse"; ensureDBOwnership = true; }];

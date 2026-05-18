@@ -51,7 +51,7 @@
     };
 
     # Postgres Configuration
-    services.postgres = {
+    services.postgresql = {
       enable = true;
 
       ensureUsers = [{ name = "authentik"; ensureDBOwnership = true; }];

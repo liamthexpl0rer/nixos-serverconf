@@ -73,7 +73,7 @@
     };
 
     # Postgres Configuration
-    services.postgres = {
+    services.postgresql = {
       enable = true;
 
       ensureUsers = [{ name = "nextcloud"; ensureDBOwnership = true; }];
