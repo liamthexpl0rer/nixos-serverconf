@@ -17,9 +17,6 @@
         traefik
         crowdsec
 
-        # --- Databases ---
-        postgres
-
         # --- Core services ---
         authentik
         headscale

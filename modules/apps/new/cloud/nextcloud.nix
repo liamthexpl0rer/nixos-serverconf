@@ -72,6 +72,14 @@
       };
     };
 
+    # Postgres Configuration
+    services.postgres = {
+      enable = true;
+
+      ensureUsers = [{ name = "nextcloud"; ensureDBOwnership = true; }];
+      ensureDatabases = [ "nextcloud" ];
+    };
+
     # NGINX Configuration
     services.nginx.virtualHosts."${config.services.nextcloud.hostName}".listen = [ { addr = "127.0.0.1"; port = 8889; } ];
 

@@ -158,6 +158,14 @@
       };
     };
 
+    # Postgres Configuration
+    services.postgres = {
+      enable = true;
+
+      ensureUsers = [{ name = "synapse"; ensureDBOwnership = true; }];
+      ensureDatabases = [ "synapse" ];
+    };
+
     # Traefik Proxy
     services.traefik.dynamicConfigOptions = {
       http = {

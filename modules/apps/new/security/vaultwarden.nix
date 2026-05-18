@@ -37,6 +37,14 @@
       };
     };
 
+    # Postgres Configuration
+    services.postgres = {
+      enable = true;
+
+      ensureUsers = [{ name = "vaultwarden"; ensureDBOwnership = true; }];
+      ensureDatabases = [ "vaultwarden" ];
+    };
+
     # Traefik Proxy
     services.traefik.dynamicConfigOptions = {
       http = {

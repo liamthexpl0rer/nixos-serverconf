@@ -50,6 +50,14 @@
       environmentFile = "${config.sops.templates."docker-authentik.env".path}";
     };
 
+    # Postgres Configuration
+    services.postgres = {
+      enable = true;
+
+      ensureUsers = [{ name = "authentik"; ensureDBOwnership = true; }];
+      ensureDatabases = [ "authentik" ];
+    };
+
     # Traefik Proxy
     services.traefik.dynamicConfigOptions = {
       http = {
