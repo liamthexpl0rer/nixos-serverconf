@@ -1,5 +1,6 @@
 {
-  flake.modules.nixos.nextcloud = { pkgs, config, lib, ... }: {
+  # Work in progress...
+  flake.modules.nixos.nextcloud = { config, ... }: {
     # SOPS secrets
     sops = {
       secrets = {
@@ -21,206 +22,73 @@
         "nak-onlyoffice/domain" = { };
         "nak-onlyoffice/jwt-secret" = { };
       };
-      # Environment files
-      templates = {
-        "docker-nextcloud.env".content = ''
-          MAIL_DOMAIN=${config.sops.placeholder."nak-nextcloud/mail/domain"}
-          MAIL_FROM_ADDRESS=${config.sops.placeholder."nak-nextcloud/mail/from-address"}
-          NEXTCLOUD_TRUSTED_DOMAINS=${config.sops.placeholder."nak-nextcloud/trusted-domains"}
-          OVERWRITECLIURL=https://${config.sops.placeholder."nak-nextcloud/domain"}
-          OVERWRITEHOST=${config.sops.placeholder."nak-nextcloud/domain"}
-          OVERWRITEPROTOCOL=https
-          POSTGRES_DB=nextcloud
-          POSTGRES_HOST=host.docker.internal
-          POSTGRES_PASSWORD=${config.sops.placeholder."nak-nextcloud/postgresql/password"}
-          POSTGRES_USER=nextcloud
-          REDIS_HOST=redis
-          SMTP_HOST=${config.sops.placeholder."mail/smtp/host"}
-          SMTP_NAME=${config.sops.placeholder."mail/smtp/username"}
-          SMTP_PASSWORD=${config.sops.placeholder."mail/smtp/password"}
-          SMTP_PORT=${config.sops.placeholder."mail/smtp/port"}
-          SMTP_SECURE=tls
-          TRUSTED_PROXIES=172.19.0.3/16
-          TZ=Europe/Berlin
-        '';
-        "docker-onlyoffice.env".content = ''
-          JWT_HEADER=Authorization
-          JWT_SECRET=${config.sops.placeholder."nak-onlyoffice/jwt-secret"}
-        '';
-      };
     };
 
-    # Runtime
-    virtualisation.docker = {
+    # Configuration
+    services.nextcloud = {
       enable = true;
-      autoPrune.enable = true;
-    };
-    virtualisation.oci-containers.backend = "docker";
+      home = "/opt/apps/nextcloud";
+      hostName = "${config.sops.secrets."nak-nextcloud/domain"}";
 
-    # Containers
-    virtualisation.oci-containers.containers."nextcloud-cron" = {
-      image = "nextcloud:latest";
-      volumes = [
-        "/opt/docker/nextcloud:/var/www/html:rw"
-      ];
-      dependsOn = [
-        "nextcloud-redis"
-      ];
-      entrypoint = "/cron.sh";
-      log-driver = "journald";
-      extraOptions = [
-        "--network-alias=cron"
-        "--network=nextcloud_backend"
-        "--add-host=host.docker.internal:host-gateway"
-      ];
-    };
-    systemd.services."docker-nextcloud-cron" = {
-      serviceConfig = {
-        Restart = lib.mkOverride 90 "always";
-        RestartMaxDelaySec = lib.mkOverride 90 "1m";
-        RestartSec = lib.mkOverride 90 "100ms";
-        RestartSteps = lib.mkOverride 90 9;
+      # Auto updates
+      autoUpdateApps = {
+        enable = true;
+        startAt = "05:00:00";
       };
-      after = [
-        "docker-network-nextcloud_backend.service"
-      ];
-      requires = [
-        "docker-network-nextcloud_backend.service"
-      ];
-      partOf = [
-        "docker-compose-nextcloud-root.target"
-      ];
-      wantedBy = [
-        "docker-compose-nextcloud-root.target"
-      ];
-    };
-    virtualisation.oci-containers.containers."nextcloud-onlyoffice" = {
-      image = "onlyoffice/documentserver";
-      environmentFiles = [
-        "${config.sops.templates."docker-onlyoffice.env".path}"
-      ];
-      ports = [
-        "127.0.0.1:8087:80"
-      ];
-      log-driver = "journald";
-      extraOptions = [
-        "--network-alias=onlyoffice"
-        "--network=nextcloud_backend"
-      ];
-    };
-    systemd.services."docker-nextcloud-onlyoffice" = {
-      serviceConfig = {
-        Restart = lib.mkOverride 90 "always";
-        RestartMaxDelaySec = lib.mkOverride 90 "1m";
-        RestartSec = lib.mkOverride 90 "100ms";
-        RestartSteps = lib.mkOverride 90 9;
+
+      # Configuration
+      config = {
+        # Database
+        dbtype = "pgsql";
+        dbhost = "127.0.0.1";
+        dbname = "nextcloud";
+        dbuser = "nextcloud";
+        dbpassFile = "${config.sops.secrets."nak-nextcloud/postgresql/password".path}";
       };
-      after = [
-        "docker-network-nextcloud_backend.service"
-      ];
-      requires = [
-        "docker-network-nextcloud_backend.service"
-      ];
-      partOf = [
-        "docker-compose-nextcloud-root.target"
-      ];
-      wantedBy = [
-        "docker-compose-nextcloud-root.target"
-      ];
-    };
-    virtualisation.oci-containers.containers."nextcloud-redis" = {
-      image = "redis:8";
-      log-driver = "journald";
-      extraOptions = [
-        "--network-alias=redis"
-        "--network=nextcloud_backend"
-      ];
-    };
-    systemd.services."docker-nextcloud-redis" = {
-      serviceConfig = {
-        Restart = lib.mkOverride 90 "always";
-        RestartMaxDelaySec = lib.mkOverride 90 "1m";
-        RestartSec = lib.mkOverride 90 "100ms";
-        RestartSteps = lib.mkOverride 90 9;
+      settings = {
+        # General settings
+        maintenance_window_start = "1";
+        default_phone_region = "DE";
+        defaultapp = "dashboard,files,attendance";
+
+        # Web settings
+        overwriteprotocol = "https";
+        overwritehost = "${config.sops.secrets."nak-nextcloud/domain"}";
+        overwrite.cli.url = "https://${config.sops.secrets."nak-nextcloud/domain"}";
+        trusted_domains = [
+          "${config.sops.secrets."nak-nextcloud/domain"}"
+          "${config.sops.secrets."nak-onlyoffice/domain"}"
+        ];
+        trusted_proxies = [ "127.0.0.1/24" ];
+
+        # Mail settings
+        mail_smtpauth = true;
+        mail_smtphost = "${config.sops.secrets."mail/smtp/host"}";
+        mail_smtpport = "${config.sops.secrets."mail/smtp/port"}";
+        mail_smtpname = "${config.sops.secrets."mail/smtp/username"}";
+        mail_smtppassword = "${config.sops.secrets."mail/smtp/password"}";
+        mail_from_address = "${config.sops.secrets."nak-nextcloud/mail/from_address"}";
+        mail_domain = "${config.sops.secrets."nak-nextcloud/mail/domain"}";
       };
-      after = [
-        "docker-network-nextcloud_backend.service"
-      ];
-      requires = [
-        "docker-network-nextcloud_backend.service"
-      ];
-      partOf = [
-        "docker-compose-nextcloud-root.target"
-      ];
-      wantedBy = [
-        "docker-compose-nextcloud-root.target"
-      ];
-    };
-    virtualisation.oci-containers.containers."nextcloud-server" = {
-      image = "nextcloud:latest";
-      environmentFiles = [
-        "${config.sops.templates."docker-nextcloud.env".path}"
-      ];
-      volumes = [
-        "/opt/docker/nextcloud:/var/www/html:rw"
-      ];
-      ports = [
-        "127.0.0.1:8086:80"
-      ];
-      dependsOn = [
-        "nextcloud-redis"
-      ];
-      log-driver = "journald";
-      extraOptions = [
-        "--network-alias=server"
-        "--network=nextcloud_backend"
-        "--add-host=host.docker.internal:host-gateway"
-      ];
-    };
-    systemd.services."docker-nextcloud-server" = {
-      serviceConfig = {
-        Restart = lib.mkOverride 90 "always";
-        RestartMaxDelaySec = lib.mkOverride 90 "1m";
-        RestartSec = lib.mkOverride 90 "100ms";
-        RestartSteps = lib.mkOverride 90 9;
-      };
-      after = [
-        "docker-network-nextcloud_backend.service"
-      ];
-      requires = [
-        "docker-network-nextcloud_backend.service"
-      ];
-      partOf = [
-        "docker-compose-nextcloud-root.target"
-      ];
-      wantedBy = [
-        "docker-compose-nextcloud-root.target"
-      ];
     };
 
-    # Networks
-    systemd.services."docker-network-nextcloud_backend" = {
-      path = [ pkgs.docker ];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        ExecStop = "docker network rm -f nextcloud_backend";
-      };
-      script = ''
-        docker network inspect nextcloud_backend || docker network create nextcloud_backend
-      '';
-      partOf = [ "docker-compose-nextcloud-root.target" ];
-      wantedBy = [ "docker-compose-nextcloud-root.target" ];
-    };
+    # NGINX Configuration
+    services.nginx.virtualHosts."${config.services.nextcloud.hostName}".listen = [ { addr = "127.0.0.1"; port = 8889; } ];
 
-    # Root service
-    # When started, this will automatically create all resources and start
-    # the containers. When stopped, this will teardown all resources.
-    systemd.targets."docker-compose-nextcloud-root" = {
-      unitConfig = {
-        Description = "Root target generated by compose2nix.";
+    # Traefik Proxy
+    services.traefik.dynamicConfigOptions = {
+      http = {
+        # Nextcloud router
+        routers.nextcloud = {
+          service = "nextcloud";
+          entrypoints = "websecure";
+          rule = "Host(`${config.sops.secrets."nak-nextcloud/domain"}`)";
+          tls.certresolver = "letsencrypt";
+        };
+
+        # Nextcloud service
+        services.nextcloud.loadbalancer.servers.url = "http://127.0.0.1:8889";
       };
-      wantedBy = [ "multi-user.target" ];
     };
   };
 }

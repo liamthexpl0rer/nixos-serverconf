@@ -130,13 +130,8 @@
     services.nginx = {
       enable = true;
 
-      virtualHosts.localhost = {
-        listen = [
-          {
-            addr = "127.0.0.1";
-            port = 8888;
-          }
-        ];
+      virtualHosts."localhost" = {
+        listen = [{ addr = "127.0.0.1"; port = 8888; }];
 
         locations = {
           "/.well-known/matrix/server" = {
