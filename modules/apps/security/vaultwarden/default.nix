@@ -11,7 +11,7 @@
         "vaultwarden/database-url" = { };
       };
       templates."vaultwarden-secrets.env".content = ''
-        DATABASE_URL=${config.sops.secrets."vaultwarden/database-url"}
+        DATABASE_URL=${config.sops.placeholder."vaultwarden/database-url"}
         SMTP_PASSWORD=${config.sops.placeholder."mail/smtp/password"}
         SMTP_USERNAME=${config.sops.placeholder."mail/smtp/username"}
       '';

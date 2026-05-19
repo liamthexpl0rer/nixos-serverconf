@@ -21,7 +21,7 @@
         AUTHENTIK_EMAIL__FROM=${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}
         AUTHENTIK_EMAIL__HOST=${config.my.mail.smtp.host}
         AUTHENTIK_EMAIL__PASSWORD=${config.sops.placeholder."mail/smtp/password"}
-        AUTHENTIK_EMAIL__PORT=${config.my.mail.smtp.port}
+        AUTHENTIK_EMAIL__PORT=${toString config.my.mail.smtp.port}
         AUTHENTIK_EMAIL__TIMEOUT=10
         AUTHENTIK_EMAIL__USERNAME=${config.sops.placeholder."mail/smtp/username"}
         AUTHENTIK_EMAIL__USE_SSL=false

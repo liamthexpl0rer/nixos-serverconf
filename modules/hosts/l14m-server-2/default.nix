@@ -67,6 +67,12 @@
         client_id = "";
       };
 
+      # Headplane variables
+      headplane.oidc = {
+        issuer = "";
+        client_id = "";
+      };
+
       # Synapse variables
       synapse.oidc = {
         issuer = "";
