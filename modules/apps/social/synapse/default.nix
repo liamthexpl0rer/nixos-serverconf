@@ -1,23 +1,39 @@
 {
   flake.modules.nixos.synapse = { config, ... }: {
     # SOPS secrets
-    sops.secrets = {
-      # SMTP mail
-      "mail/smtp/username" = { };
-      "mail/smtp/password" = { };
+    sops = {
+      secrets = {
+        # SMTP mail
+        "mail/smtp/username" = { };
+        "mail/smtp/password" = { };
 
-      # Synapse default
-      "synapse/postgresql/password" = { };
+        # Synapse default
+        "synapse/postgresql/password" = { };
 
-      # Synapse OIDC
-      "synapse/oidc/issuer" = { };
-      "synapse/oidc/client_id" = { };
-      "synapse/oidc/client_secret" = { };
+        # Synapse OIDC
+        "synapse/oidc/client_secret" = { };
 
-      # Synapse secrets
-      "synapse/secret/registration_shared_secret" = { };
-      "synapse/secret/macaroon_secret_key" = { };
-      "synapse/secret/form_secret" = { };
+        # Synapse secrets
+        "synapse/secret/registration_shared_secret" = { };
+        "synapse/secret/macaroon_secret_key" = { };
+        "synapse/secret/form_secret" = { };
+      };
+      templates."synapse-secrets.yaml".content = ''
+        registration_shared_secret: ${config.sops.placeholder."synapse/secret/registration_shared_secret"};
+        macaroon_secret_key: ${config.sops.placeholder."synapse/secret/macaroon_secret_key"};
+        form_secret: ${config.sops.placeholder."synapse/secret/form_secret"};
+
+        email:
+          smtp_user: ${config.sops.placeholder."mail/smtp/username"};
+          smtp_pass: ${config.sops.placeholder."mail/smtp/password"};
+
+        database:
+          args:
+            password: ${config.sops.placeholder."synapse/postgresql/password"};
+
+        oidc_providers:
+          client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"};
+      '';
     };
 
     services.matrix-synapse = {
@@ -46,7 +62,6 @@
             host = "127.0.0.1";
             dbname = "synapse";
             user = "synapse";
-            password = config.sops.secrets."synapse/postgresql/password";
             cp_min = 5;
             cp_max = 10;
           };
@@ -54,10 +69,7 @@
 
         log_config = "/opt/apps/matrix-synapse/homeserver.log.config";
         media_store_path = "/opt/apps/matrix-synapse/media_store";
-        registration_shared_secret = config.sops.secrets."synapse/secret/registration_shared_secret";
         report_stats = false;
-        macaroon_secret_key = config.sops.secrets."synapse/secret/macaroon_secret_key";
-        form_secret = config.sops.secrets."synapse/secret/form_secret";
         signing_key_path = "/opt/apps/matrix-synapse/homeserver.signing.key";
         trusted_key_servers = [{ server_name = "matrix.org"; }];
         max_event_delay_duration = "24h";
@@ -83,8 +95,6 @@
         email = {
           smtp_host = config.my.mail.smtp.host;
           smtp_port = config.my.mail.smtp.port;
-          smtp_user = config.sops.secrets."mail/smtp/username";
-          smtp_pass = config.sops.secrets."mail/smtp/password";
           require_transport_security = true;
           enable_tls = true;
           enable_notifs = true;
@@ -102,7 +112,6 @@
           discover = true;
           issuer = config.my.synapse.oidc.issuer;
           client_id = config.my.synapse.oidc.client_id;
-          client_secret = config.sops.secrets."synapse/oidc/client_secret";
           scopes = [ "openid" "profile" "email" ];
           user_mapping_provider = {
             config = {

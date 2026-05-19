@@ -1,11 +1,6 @@
 {
   # Work in progress...
   flake.modules.nixos.owncast = { config, ... }: {
-    # SOPS secrets
-    sops.secrets = {
-      "owncast/domain" = { };
-    };
-
     # Configuration
     services.owncast = {
       enable = true;
@@ -19,7 +14,7 @@
         routers.owncast = {
           service = "owncast";
           entrypoints = "websecure";
-          rule = "Host(`${config.sops.secrets."owncast/domain"}`)";
+          rule = "Host(`${config.my.owncast.domain}`)";
           tls.certresolver = "letsencrypt";
         };
 

@@ -1,38 +1,39 @@
 {
   flake.modules.nixos.vaultwarden = { config, ... }: {
     # SOPS secrets
-    sops.secrets = {
-      # SMTP mail
-      "mail/smtp/from" = { };
-      "mail/smtp/host" = { };
-      "mail/smtp/port" = { };
-      "mail/smtp/username" = { };
-      "mail/smtp/password" = { };
+    sops = {
+      secrets = {
+        # SMTP mail
+        "mail/smtp/username" = { };
+        "mail/smtp/password" = { };
 
-      # Vaultwarden
-      "vaultwarden/domain" = { };
-      "vaultwarden/database-url" = { };
+        # Vaultwarden
+        "vaultwarden/database-url" = { };
+      };
+      templates."vaultwarden-secrets.env".content = ''
+        DATABASE_URL=${config.sops.secrets."vaultwarden/database-url"}
+        SMTP_PASSWORD=${config.sops.placeholder."mail/smtp/password"}
+        SMTP_USERNAME=${config.sops.placeholder."mail/smtp/username"}
+      '';
     };
 
     services.vaultwarden = {
       enable = true;
       dbBackend = "postgresql";
-      domain = "${config.sops.placeholder."vaultwarden/domain"}";
+      domain = config.my.vaultwarden.domain;
+      environmentFile = config.sops.templates."vaultwarden-secrets.env".path;
 
       config = {
         ROCKET_ADDRESS = "127.0.0.1";
         ROCKET_PORT = 8222;
-        DATABASE_URL = "${config.sops.secrets."vaultwarden/database-url"}";
-        DOMAIN = "https://${config.sops.secrets."vaultwarden/domain"}";
+        DOMAIN = "https://${config.my.vaultwarden.domain}";
         RUST_BACKTRACE = 1;
         SIGNUPS_ALLOWED = false;
         SIGNUPS_VERIFY = true;
-        SMTP_FROM = "${config.sops.secrets."mail/smtp/from"}";
+        SMTP_FROM = "${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}";
         SMTP_FROM_NAME = "Vaultwarden";
-        SMTP_HOST = "${config.sops.secrets."mail/smtp/host"}";
-        SMTP_PASSWORD = "${config.sops.secrets."mail/smtp/password"}";
-        SMTP_PORT = "${config.sops.secrets."mail/smtp/port"}";
-        SMTP_USERNAME = "${config.sops.secrets."mail/smtp/username"}";
+        SMTP_HOST = config.my.mail.smtp.host;
+        SMTP_PORT = config.my.mail.smtp.port;
       };
     };
 
@@ -51,7 +52,7 @@
         routers.vaultwarden = {
           service = "vaultwarden";
           entrypoints = "websecure";
-          rule = "Host(`${config.sops.secrets."vaultwarden/domain"}`)";
+          rule = "Host(`${config.my.vaultwarden.domain}`)";
           tls.certresolver = "letsencrypt";
         };
 

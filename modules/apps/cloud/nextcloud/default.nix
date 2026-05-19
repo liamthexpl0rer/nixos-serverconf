@@ -81,12 +81,13 @@
     # Traefik Proxy
     services.traefik.dynamicConfigOptions = {
       http = {
-        # Nextcloud router
-        routers.nextcloud = {
-          service = "nextcloud";
-          entrypoints = "websecure";
-          rule = "Host(`${config.my.nextcloud.domain}`)";
-          tls.certresolver = "letsencrypt";
+        routers = {
+          nextcloud = {
+            service = "nextcloud";
+            entrypoints = "websecure";
+            rule = "Host(`${config.my.nextcloud.domain}`)";
+            tls.certresolver = "letsencrypt";
+          };
         };
 
         services.nextcloud.loadbalancer.servers.url = "http://127.0.0.1:8889";

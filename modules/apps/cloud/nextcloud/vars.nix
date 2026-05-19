@@ -28,7 +28,17 @@
           };
         };
       };
+
+      # Onlyoffice options
+      onlyoffice = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
     };
     config.my.nextcloud.domain = lib.mkDefault "cloud.${config.my.domain}";
+    config.my.onlyoffice.domain = lib.mkDefault "office.${config.my.domain}";
   };
 }

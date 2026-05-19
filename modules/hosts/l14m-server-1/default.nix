@@ -54,16 +54,20 @@
         };
       };
 
-      # Nextcloud options
+      # Nextcloud variables
       nextcloud.domain = "nak-cloud.test.liamthexpl0rer.de";
+      onlyoffice.domain = "nak-office.test.liamthexpl0rer.de";
 
-      # Headscale options
+      # Owncast variables
+      owncast.domain = "nak-live.test.liamthexpl0rer.de";
+
+      # Headscale variables
       headscale.oidc = {
         issuer = "";
         client_id = "";
       };
 
-      # Synapse options
+      # Synapse variables
       synapse.oidc = {
         issuer = "";
         client_id = "";
