@@ -13,7 +13,7 @@
         # --- Maintenance services ---
         vm-guest
 
-        #duplicati
+        duplicati
         traefik
         #crowdsec
 
