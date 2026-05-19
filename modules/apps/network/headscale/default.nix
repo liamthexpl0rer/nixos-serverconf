@@ -2,14 +2,10 @@
   flake.modules.nixos.headscale = { config, ... }: {
     # SOPS secrets
     sops.secrets = {
-      "headscale/domain" = { };
-      "headscale/oidc/issuer" = { };
-      "headscale/oidc/client_id" = { };
       "headscale/oidc/client_secret" = { };
+      "headscale/api_key" = { };
 
       "headplane/cookie_secret" = { };
-      "headplane/oidc/issuer" = { };
-      "headplane/oidc/client_id" = { };
       "headplane/oidc/client_secret" = { };
     };
 
@@ -42,9 +38,9 @@
 
         # OIDC configuration
         oidc = {
-          issuer = "${config.sops.secrets."headscale/oidc/issuer".path}";
-          client_id = "${config.sops.secrets."headscale/oidc/client_id".path}";
-          client_secret_path = "${config.sops.secrets."headscale/oidc/issuer".path}";
+          issuer = config.my.headscale.oidc.issuer;
+          client_id = config.my.headscale.oidc.client_id;
+          client_secret_path = "${config.sops.secrets."headplane/oidc/client_secret".path}";
         };
       };
     };
@@ -62,9 +58,10 @@
 
         # OIDC configuration
         oidc = {
-          issuer = "${config.sops.secrets."headplane/oidc/issuer"}";
-          client_id = "${config.sops.secrets."headplane/oidc/client_id"}";
+          issuer = config.my.headplane.oidc.issuer;
+          client_id = config.my.headplane.oidc.client_id;
           client_secret_path = config.sops.secrets."headplane/oidc/client_secret".path;
+          headscale_api_key_path = config.sops.secrets."headscale/api_key".path;
         };
       };
     };
@@ -76,13 +73,13 @@
           headscale = {
             service = "headscale";
             entrypoints = "websecure";
-            rule = "Host(`headscale.${config.my.domain}`)";
+            rule = "Host(`${config.my.headscale.domain}`)";
             tls.certresolver = "letsencrypt";
           };
           headplane = {
             service = "headplane";
             entrypoints = "websecure";
-            rule = "Host(`headscale.${config.my.domain}`) && PathPrefix(`/admin`)";
+            rule = "Host(`${config.my.headplane.domain}`) && PathPrefix(`/admin`)";
             tls.certresolver = "letsencrypt";
           };
         };

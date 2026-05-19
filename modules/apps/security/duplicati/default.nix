@@ -1,10 +1,5 @@
 {
   flake.modules.nixos.duplicati = { config, ... }: {
-    # SOPS secrets
-    sops.secrets = {
-      "duplicati/domain" = { };
-    };
-
     # Configuration
     services.duplicati = {
       enable = true;
@@ -20,7 +15,7 @@
         routers.duplicati = {
           service = "duplicati";
           entrypoints = "websecure";
-          rule = "Host(`${config.sops.placeholder."duplicati/domain"}`)";
+          rule = "Host(`${config.my.duplicati.domain}`)";
           middlewares = [
             "authentik@file"
             "crowdsec@file"

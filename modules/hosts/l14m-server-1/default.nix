@@ -44,6 +44,39 @@
     # Disable firewall (ensure that you're using an network firewall!)
     networking.firewall.enable = false;
 
+    # Variables
+    my = {
+      domain = "test.liamthexpl0rer.de";
+
+      # Global mail variables
+      mail = {
+        contact = "noreply@liamthexpl0rer.de";
+
+        # SMTP variables
+        smtp = {
+          from_address = "noreply";
+          from_domain = "liamthexpl0rer.de";
+          host = "smtp.lettermint.co";
+          port = 587;
+        };
+      };
+
+      # Nextcloud options
+      nextcloud.domain = "nak-cloud.test.liamthexpl0rer.de";
+
+      # Headscale options
+      headscale.oidc = {
+        issuer = "";
+        client_id = "";
+      };
+
+      # Synapse options
+      synapse.oidc = {
+        issuer = "";
+        client_id = "";
+      };
+    };
+
     # This value determines the NixOS release from which the default
     # settings for stateful data, like file locations and database versions
     # on your system were taken. It‘s perfectly fine and recommended to leave

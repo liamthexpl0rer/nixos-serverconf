@@ -3,9 +3,6 @@
     # SOPS secrets
     sops.secrets = {
       # SMTP mail
-      "mail/smtp/from" = { };
-      "mail/smtp/host" = { };
-      "mail/smtp/port" = { };
       "mail/smtp/username" = { };
       "mail/smtp/password" = { };
 
@@ -29,8 +26,8 @@
 
       # Configuration
       settings = {
-        server_name = "test.liamthexpl0rer.de";
-        public_baseurl = "https://chat.test.liamthexpl0rer.de";
+        server_name = config.my.synapse.server_name;
+        public_baseurl = "https://${config.my.synapse.domain}";
         listeners = [{
           port = 8008;
           resources = [{
@@ -84,16 +81,16 @@
 
         # E-Mail
         email = {
-          smtp_host = "smtp.lettermint.co";
-          smtp_port = 587;
+          smtp_host = config.my.mail.smtp.host;
+          smtp_port = config.my.mail.smtp.port;
           smtp_user = config.sops.secrets."mail/smtp/username";
           smtp_pass = config.sops.secrets."mail/smtp/password";
           require_transport_security = true;
           enable_tls = true;
           enable_notifs = true;
-          notif_from = "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from}>";
+          notif_from = "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>";
           notif_for_new_users = false;
-          client_base_url = "https://chat.${config.my.domain}";
+          client_base_url = "https://${config.my.synapse.domain}";
           validation_token_lifetime = "15m";
           invite_client_location = "https://app.cinny.in";
         };
@@ -103,8 +100,8 @@
           idp_id = "authentik";
           idp_name = "Authentik";
           discover = true;
-          issuer = config.sops.secrets."synapse/oidc/issuer";
-          client_id = config.sops.secrets."synapse/oidc/client_id";
+          issuer = config.my.synapse.oidc.issuer;
+          client_id = config.my.synapse.oidc.client_id;
           client_secret = config.sops.secrets."synapse/oidc/client_secret";
           scopes = [ "openid" "profile" "email" ];
           user_mapping_provider = {
@@ -136,7 +133,7 @@
               access_log off;
               add_header Access-Control-Allow-Origin *;
               default_type application/json;
-              return 200 '{"m.server": "chat.test.liamthexpl0rer.de:443"}';
+              return 200 '{"m.server": "${config.my.synapse.domain}:443"}';
             '';
           };
           "/.well-known/matrix/client" = {
@@ -146,7 +143,7 @@
               default_type application/json;
               return 200 '{
                  "m.homeserver": {
-                      "base_url": "https://chat.test.liamthexpl0rer"
+                      "base_url": "https://${config.my.synapse.domain}"
                  }
               }';
             '';
@@ -170,13 +167,13 @@
           synapse-server = {
             service = "synapse-server";
             entrypoints = "websecure";
-            rule = "Host(`chat.test.liamthexpl0rer.de`)";
+            rule = "Host(`${config.my.synapse.domain}`)";
             tls.certresolver = "letsencrypt";
           };
           synapse-nginx = {
             service = "synapse-server";
               entrypoints = "websecure";
-              rule = "Host(`test.liamthexpl0rer`)";
+              rule = "Host(`${config.my.synapse.server_name}`)";
               tls.certresolver = "letsencrypt";
           };
         };

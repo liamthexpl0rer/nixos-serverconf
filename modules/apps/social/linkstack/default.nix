@@ -1,24 +1,5 @@
 {
   flake.modules.nixos.linkstack = { pkgs, config, lib, ... }: {
-    # SOPS secrets
-    sops = {
-      secrets = {
-        # Linkstack configuration
-        "linkstack/domain" = { };
-        "mail/contact" = { };
-      };
-      # Environment file
-      templates."docker-linkstack.env".content = ''
-        HTTPS_SERVER_NAME=${config.sops.placeholder."linkstack/domain"}
-        HTTP_SERVER_NAME=${config.sops.placeholder."linkstack/domain"}
-        LOG_LEVEL=info
-        PHP_MEMORY_LIMIT=256M
-        SERVER_ADMIN=${config.sops.placeholder."mail/contact"}
-        TZ=Europe/Berlin
-        UPLOAD_MAX_FILESIZE=8M
-      '';
-    };
-
     # Runtime
     virtualisation.docker = {
       enable = true;
@@ -29,9 +10,15 @@
     # Containers
     virtualisation.oci-containers.containers."linkstack-server" = {
       image = "linkstackorg/linkstack:latest";
-      environmentFiles = [
-        "${config.sops.templates."docker-linkstack.env".path}"
-      ];
+      environment = {
+        HTTPS_SERVER_NAME = config.my.linkstack.domain;
+        HTTP_SERVER_NAME = config.my.linkstack.domain;
+        LOG_LEVEL = "info";
+        PHP_MEMORY_LIMIT = "256M";
+        SERVER_ADMIN = config.my.mail.contact;
+        TZ = "Europe/Berlin";
+        UPLOAD_MAX_FILESIZE = "8M";
+      };
       volumes = [
         "/opt/docker/linkstack:/htdocs:rw"
       ];
@@ -74,7 +61,7 @@
         routers.linkstack = {
           service = "linkstack";
           entrypoints = "websecure";
-          rule = "Host(`${config.sops.secrets."linkstack/domain"}`)";
+          rule = "Host(`${config.my.linkstack.domain}`)";
           tls.certresolver = "letsencrypt";
         };
 

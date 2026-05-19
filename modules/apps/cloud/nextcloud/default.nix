@@ -1,5 +1,4 @@
 {
-  # Work in progress...
   flake.modules.nixos.nextcloud = { config, ... }: {
     # SOPS secrets
     sops = {
@@ -17,7 +16,7 @@
     services.nextcloud = {
       enable = true;
       home = "/opt/apps/nextcloud";
-      hostName = "nak-cloud.${config.my.domain}";
+      hostName = config.my.nextcloud.domain;
 
       # Auto updates
       autoUpdateApps = {
@@ -46,11 +45,11 @@
 
         # Web settings
         overwriteprotocol = "https";
-        overwritehost = "nak-cloud.${config.my.domain}";
-        overwrite.cli.url = "https://nak-cloud.${config.my.domain}";
+        overwritehost = config.my.nextcloud.domain;
+        overwrite.cli.url = "https://${config.my.nextcloud.domain}";
         trusted_domains = [
-          "nak-cloud.test.liamthexpl0rer.de"
-          # Domain for Onlyoffice needs to be added here (if used).
+          config.my.nextcloud.domain
+          config.my.onlyoffice.domain
         ];
         trusted_proxies = [ "127.0.0.1/24" ];
 
@@ -58,8 +57,8 @@
         mail_smtpauth = true;
         mail_smtphost = config.my.mail.smtp.host;
         mail_smtpport = config.my.mail.smtp.port;
-        mail_from_address = "noreply";
-        mail_domain = "liamthexpl0rer.de";
+        mail_from_address = config.my.mail.smtp.from_address;
+        mail_domain = config.my.mail.smtp.from_domain;
       };
 
       secrets = {
@@ -86,11 +85,10 @@
         routers.nextcloud = {
           service = "nextcloud";
           entrypoints = "websecure";
-          rule = "Host(`nak-cloud.${config.my.domain}`)";
+          rule = "Host(`${config.my.nextcloud.domain}`)";
           tls.certresolver = "letsencrypt";
         };
 
-        # Nextcloud service
         services.nextcloud.loadbalancer.servers.url = "http://127.0.0.1:8889";
       };
     };

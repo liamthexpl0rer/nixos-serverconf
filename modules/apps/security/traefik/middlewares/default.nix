@@ -1,10 +1,5 @@
 {
   flake.modules.nixos.traefik = { config, ... }: {
-    # SOPS secrets
-    sops.secrets = {
-      "traefik/tl_domain" = { };
-    };
-
     # Default middleware
     services.traefik.dynamicConfigOptions = {
       http.middlewares = {
@@ -23,7 +18,7 @@
           customFrameOptionsValue = "SAMEORIGIN";
           customResponseHeaders = {
             Referrer-Policy = "strict-origin-when-cross-origin";
-            Content-Security-Policy = "frame-ancestors 'self' https://*.${config.sops.placeholder."traefik/tl_domain"}";
+            Content-Security-Policy = "frame-ancestors 'self' https://*.${config.my.domain}";
             Permissions-Policy = "geolocation=(), microphone=(), camera=()";
           };
         };

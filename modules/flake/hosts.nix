@@ -25,7 +25,6 @@ in
             {
               home-manager.extraSpecialArgs = specialArgs;
             }
-            ../../modules/vars.nix
           ];
         };
       }
