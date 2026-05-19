@@ -10,7 +10,7 @@
     };
 
     # Create folder
-    systemd.tmpfiles.settings."postgresql_folders" = {
+    systemd.tmpfiles.settings."headscale_folders" = {
       "/opt/apps/headscale" = {d.mode = "0755"; d.user = "headscale"; d.group = "headscale"; };
       "/opt/apps/headplane" = {d.mode = "0755"; d.user = "headscale"; d.group = "headscale"; };
     };
