@@ -9,6 +9,12 @@
       "headplane/oidc/client_secret" = { owner = "headscale"; };
     };
 
+    # Create folder
+    systemd.tmpfiles.settings."postgresql_folders" = {
+      "/opt/apps/headscale" = {d.mode = "0755"; d.user = "headscale"; d.group = "headscale"; };
+      "/opt/apps/headplane" = {d.mode = "0755"; d.user = "headscale"; d.group = "headscale"; };
+    };
+
     # Headscale
     services.headscale = {
       enable = true;
