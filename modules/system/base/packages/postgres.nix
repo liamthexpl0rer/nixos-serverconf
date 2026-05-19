@@ -7,10 +7,15 @@
 
     # Configuration
     services.postgresql = {
-      dataDir = "/opt/apps/postgresql/${config.services.postgresql.package.psqlSchema}";
+      dataDir = "/opt/apps/postgresql/";
       initialScript = pkgs.writeText "init-sql-script" ''
         alter user postgres with password '${config.sops.placeholder."postgres/password"}';
       '';
+    };
+
+    # Create folder
+    systemd.tmpfiles.settings."postgresql_folders" = {
+      "${config.services.postgresql.dataDir}" = {d.mode = "0755"; d.user = "postgres"; d.group = "postgres"; };
     };
 
     # Backups
