@@ -15,7 +15,7 @@
 
     # Create folder
     systemd.tmpfiles.settings."postgresql_folders" = {
-      "${config.services.postgresql.dataDir}" = {d.mode = "0755"; d.user = "postgres"; d.group = "postgres"; };
+      "${config.services.postgresql.dataDir}" = {d.mode = "0700"; d.user = "postgres"; d.group = "postgres"; };
     };
 
     # Backups
