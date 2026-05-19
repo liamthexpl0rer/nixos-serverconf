@@ -3,10 +3,10 @@
     # SOPS secrets
     sops.secrets = {
       "headscale/oidc/client_secret" = { owner = "headscale"; };
-      "headscale/api_key" = { owner = "headplane"; };
+      "headscale/api_key" = { owner = "headscale"; };
 
-      "headplane/cookie_secret" = { owner = "headplane"; };
-      "headplane/oidc/client_secret" = { owner = "headplane"; };
+      "headplane/cookie_secret" = { owner = "headscale"; };
+      "headplane/oidc/client_secret" = { owner = "headscale"; };
     };
 
     # Headscale
