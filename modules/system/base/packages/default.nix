@@ -5,12 +5,7 @@
       tree
       unzip
       htop
-    ];
-  };
-  flake.modules.homeManager.base = { pkgs, ... }: {
-    home.packages = with pkgs; [
-      vlc
-      proton-vpn
+      git
     ];
   };
 }
