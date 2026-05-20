@@ -65,7 +65,7 @@
       http = {
         routers.linkstack = {
           service = "linkstack";
-          entrypoints = "websecure";
+          entrypoints = ["websecure"];
           rule = "Host(`${config.my.linkstack.domain}`)";
           tls.certresolver = "letsencrypt";
         };
