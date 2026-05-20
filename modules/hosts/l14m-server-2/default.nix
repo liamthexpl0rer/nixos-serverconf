@@ -19,7 +19,7 @@
 
         # --- Core services ---
         #authentik
-        headscale
+        #headscale
         synapse
 
         # --- Optional services ---

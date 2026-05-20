@@ -51,13 +51,13 @@
         # Vaultwarden router
         routers.vaultwarden = {
           service = "vaultwarden";
-          entrypoints = "websecure";
+          entrypoints = [ "websecure" ];
           rule = "Host(`${config.my.vaultwarden.domain}`)";
           tls.certresolver = "letsencrypt";
         };
 
         # Vaultwarden service
-        services.vaultwarden.loadbalancer.servers.url = "http://127.0.0.1:8222";
+        services.vaultwarden.loadbalancer.servers.url = "http://localhost:${config.services.vaultwarden.config.ROCKET_PORT}";
       };
     };
   };
