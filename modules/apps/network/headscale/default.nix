@@ -12,12 +12,12 @@
     # Variables
     my = {
       headscale.oidc = {
-        issuer = "";
-        client_id = "";
+        issuer = "http://${config.my.authentik.domain}/application/o/headscale";
+        client_id = "46JBwN2cs2K3KwtcNzUBfsw6FBhpVY68PmMvuu10";
       };
       headplane.oidc = {
-        issuer = "";
-        client_id = "";
+        issuer = "http://${config.my.authentik.domain}/application/o/headplane";
+        client_id = "ANefj6QtO4yAZWJWt5DVphMqRKtB9MUTfHSVbQYR";
       };
     };
 
