@@ -12,6 +12,12 @@
       };
     };
 
+    # Nextcloud variables
+    my = {
+      nextcloud.domain = "nak-cloud.test.liamthexpl0rer.de";
+      onlyoffice.domain = "nak-office.test.liamthexpl0rer.de";
+    };
+
     # Configuration
     services.nextcloud = {
       enable = true;

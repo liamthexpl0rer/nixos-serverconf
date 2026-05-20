@@ -36,6 +36,13 @@
       '';
     };
 
+    # Synapse variables
+    my.synapse.oidc = {
+      issuer = "";
+      client_id = "";
+    };
+
+    # Configuration
     services.matrix-synapse = {
       enable = true;
 

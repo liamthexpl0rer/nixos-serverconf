@@ -1,6 +1,9 @@
 {
   # Work in progress...
   flake.modules.nixos.owncast = { config, ... }: {
+    # Owncast variables
+    my.owncast.domain = "nak-live.test.liamthexpl0rer.de";
+
     # Configuration
     services.owncast = {
       enable = true;

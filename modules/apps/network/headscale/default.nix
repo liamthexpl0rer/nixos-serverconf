@@ -9,6 +9,18 @@
       "headplane/oidc/client_secret" = { owner = "headscale"; };
     };
 
+    # Variables
+    my = {
+      headscale.oidc = {
+        issuer = "";
+        client_id = "";
+      };
+      headplane.oidc = {
+        issuer = "";
+        client_id = "";
+      };
+    };
+
     # Headscale
     services.headscale = {
       enable = true;
