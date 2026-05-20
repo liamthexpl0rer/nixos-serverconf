@@ -30,8 +30,8 @@
         #mumble
 
         # --- NAC services ---
-        nextcloud
-        owncast
+        #nextcloud
+        #owncast
     ]);
 
     # Disable firewall (ensure that you're using an network firewall!)
