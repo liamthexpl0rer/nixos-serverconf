@@ -31,14 +31,14 @@
             address = ":80";
             http.middlewares = [
               "default@file"
-              "crowdsec@file"
+              # "crowdsec@file"
             ];
           };
           websecure = {
             address = ":443";
             http.middlewares = [
               "default@file"
-              "crowdsec@file"
+              # "crowdsec@file"
             ];
           };
         };
