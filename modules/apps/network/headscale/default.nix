@@ -9,20 +9,14 @@
       "headplane/oidc/client_secret" = { owner = "headscale"; };
     };
 
-    # Create folder
-    systemd.tmpfiles.settings."headscale_folders" = {
-      "/opt/apps/headscale" = {d.mode = "0755"; d.user = "headscale"; d.group = "headscale"; };
-      "/opt/apps/headplane" = {d.mode = "0755"; d.user = "headscale"; d.group = "headscale"; };
-    };
-
     # Headscale
     services.headscale = {
       enable = true;
       settings = {
         # File paths
-        database.sqlite.path = "/opt/apps/headscale/db.sqlite";
-        derp.server.private_key_path = "/opt/apps/headscale/derp_server_private.key";
-        noise.private_key_path = "/opt/apps/headscale/noise_private.key";
+        database.sqlite.path = "/var/lib/headscale/db.sqlite";
+        derp.server.private_key_path = "/var/lib/headscale/derp_server_private.key";
+        noise.private_key_path = "/var/lib/headscale/noise_private.key";
 
         # Prefixes
         prefixes = {
@@ -57,7 +51,7 @@
 
       settings = {
         # File paths
-        oidc.user_storage_file = "/opt/apps/headplane/users.json";
+        oidc.user_storage_file = "/var/lib/headplane/users.json";
 
         # Cookie secret
         server.cookie_secret_path = config.sops.secrets."headplane/cookie_secret".path;

@@ -15,7 +15,6 @@
     # Configuration
     services.nextcloud = {
       enable = true;
-      home = "/opt/apps/nextcloud";
       hostName = config.my.nextcloud.domain;
 
       # Auto updates

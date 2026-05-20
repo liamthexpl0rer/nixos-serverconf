@@ -38,7 +38,6 @@
 
     services.matrix-synapse = {
       enable = true;
-      dataDir = "/opt/apps/matrix-synapse";
 
       # Configuration
       settings = {
@@ -67,10 +66,10 @@
           };
         };
 
-        log_config = "/opt/apps/matrix-synapse/homeserver.log.config";
-        media_store_path = "/opt/apps/matrix-synapse/media_store";
+        log_config = "${config.services.matrix-synapse.dataDir}/homeserver.log.config";
+        media_store_path = "${config.services.matrix-synapse.dataDir}/media_store";
         report_stats = false;
-        signing_key_path = "/opt/apps/matrix-synapse/homeserver.signing.key";
+        signing_key_path = "${config.services.matrix-synapse.dataDir}/homeserver.signing.key";
         trusted_key_servers = [{ server_name = "matrix.org"; }];
         max_event_delay_duration = "24h";
         rc_message = {

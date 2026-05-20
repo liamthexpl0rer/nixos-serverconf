@@ -2,12 +2,15 @@
   flake.modules.nixos.traefik = {
     services.traefik = {
       enable = true;
-      dataDir = "/opt/apps/traefik";
 
       # Configuration
       staticConfigOptions = {
         global = {
           sendAnonymousUsage = false;
+        };
+        log = {
+          level = "INFO";
+          filePath = "${config.services.traefik.dataDir}/traefik.log";
         };
         accessLog = {
           filePath = "/var/log/traefik/access.log";
@@ -51,16 +54,12 @@
           letsencrypt.acme = {
             storage = "/opt/apps/traefik/certs/acme.json";
             caServer = "https://acme-v02.api.letsencrypt.org/directory";
-            httpchallenge = {
-              entrypoint = "web";
-            };
+            httpchallenge.entrypoint = "web";
           };
           letsencrypt-staging.acme = {
             storage = "/opt/apps/traefik/certs/acme.json";
             caServer = "https://acme-staging-v02.api.letsencrypt.org/directory";
-            httpchallenge = {
-              entrypoint = "web";
-            };
+            httpchallenge.entrypoint = "web";
           };
         };
       };
