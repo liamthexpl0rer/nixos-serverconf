@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.traefik = {
+  flake.modules.nixos.traefik = { config, ... }: {
     services.traefik = {
       enable = true;
 
