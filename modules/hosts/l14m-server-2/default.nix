@@ -18,7 +18,7 @@
         #crowdsec
 
         # --- Core services ---
-        authentik
+        #authentik
         headscale
         synapse
 
