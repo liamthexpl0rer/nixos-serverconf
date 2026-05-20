@@ -72,7 +72,7 @@
         routers = {
           headscale = {
             service = "headscale";
-            entrypoints = "websecure";
+            entrypoints = [ "websecure" ];
             rule = "Host(`${config.my.headscale.domain}`)";
             tls.certresolver = "letsencrypt";
           };
@@ -84,8 +84,8 @@
           };
         };
 
-        services.headscale.loadbalancer.servers.url = "http://127.0.0.1:8080";
-        services.headplane.loadbalancer.servers.url = "http://127.0.0.1:3000";
+        services.headscale.loadbalancer.servers.url = "http://localhost:${toString config.services.headscale.port}";
+        services.headplane.loadbalancer.servers.url = "http://localhost:${toString config.services.headplane.settings.server.port}";
       };
     };
   };

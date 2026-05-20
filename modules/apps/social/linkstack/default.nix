@@ -65,12 +65,12 @@
       http = {
         routers.linkstack = {
           service = "linkstack";
-          entrypoints = ["websecure"];
+          entrypoints = [ "websecure" ];
           rule = "Host(`${config.my.linkstack.domain}`)";
           tls.certresolver = "letsencrypt";
         };
 
-        services.linkstack.loadbalancer.servers.url = "http://127.0.0.1:8333";
+        services.linkstack.loadbalancer.servers.url = "http://localhost:8333";
       };
     };
   };
