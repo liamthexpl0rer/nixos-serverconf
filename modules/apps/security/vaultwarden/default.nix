@@ -57,7 +57,7 @@
         };
 
         # Vaultwarden service
-        services.vaultwarden.loadbalancer.servers.url = "http://localhost:${config.services.vaultwarden.config.ROCKET_PORT}";
+        services.vaultwarden.loadbalancer.servers.url = "http://localhost:${toString config.services.vaultwarden.config.ROCKET_PORT}";
       };
     };
   };
