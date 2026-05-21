@@ -19,7 +19,7 @@
         "TYPE" = "FABRIC";
         "TZ" = "Europe/Berlin";
         "USE_AIKAR_FLAGS" = "true";
-        "VERSION" = "1.21.9";
+        "VERSION" = "26.2-snapshot-8";
       };
       volumes = [
         "/opt/docker/minecraft/data1:/data:rw"

@@ -30,7 +30,7 @@
         gitea-runner
         vaultwarden
         linkstack
-        # minecraft
+        minecraft
         # mumble
 
         # --- NAC services ---
