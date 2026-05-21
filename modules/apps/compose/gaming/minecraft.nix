@@ -25,8 +25,7 @@
         "/opt/docker/minecraft/data1:/data:rw"
       ];
       ports = [
-        "19132:19132/udp"
-        "25565:25565/tcp"
+        "25566:25565/tcp"
       ];
       log-driver = "journald";
       extraOptions = [
