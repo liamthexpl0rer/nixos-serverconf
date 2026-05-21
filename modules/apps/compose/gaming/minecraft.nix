@@ -22,7 +22,7 @@
         "VERSION" = "26.2-snapshot-8";
       };
       volumes = [
-        "/opt/docker/minecraft/data1:/data:rw"
+        "/opt/docker/minecraft/data3:/data:rw"
       ];
       ports = [
         "25566:25565/tcp"
