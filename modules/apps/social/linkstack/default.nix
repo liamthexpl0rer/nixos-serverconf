@@ -20,7 +20,7 @@
         TZ = "Europe/Berlin";
       };
       volumes = [
-        "/opt/docker/linkstack:/htdocs:rw"
+        "linkstack-data:/htdocs"
       ];
       ports = [
         "127.0.0.1:8000:80"
