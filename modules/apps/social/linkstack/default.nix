@@ -1,5 +1,10 @@
 {
   flake.modules.nixos.linkstack = { pkgs, config, lib, ... }: {
+    # Create folder
+    systemd.tmpfiles.settings."linkstack_folders" = {
+      "/opt/docker/linkstack" = {d.mode = "0755"; d.user = "100"; d.group = "101"; };
+    };
+
     # Runtime
     virtualisation.docker = {
       enable = true;
