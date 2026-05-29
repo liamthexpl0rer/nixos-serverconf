@@ -7,7 +7,7 @@
 
     # Configuration
     services.postgresql = {
-      package = pkgs.postgesql_18;
+      package = pkgs.postgresql_18;
       initialScript = pkgs.writeText "init-sql-script" ''
         alter user postgres with password '${config.sops.placeholder."postgres/password"}';
       '';
