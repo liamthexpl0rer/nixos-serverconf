@@ -1,9 +1,13 @@
 {
   flake.modules.nixos.traefik = { config, ... }: {
+    # Open required network ports
+    networking.firewall.allowedTCPPorts = [ 80 443 ];
+
+    # Service
     services.traefik = {
       enable = true;
 
-      # Configuration
+      # Static Configuration
       staticConfigOptions = {
         global = {
           sendAnonymousUsage = false;
@@ -32,17 +36,20 @@
         entrypoints = {
           web = {
             address = ":80";
-            http.middlewares = [
-              "default@file"
-              # "crowdsec@file"
-            ];
+            asDefault = true;
+            http = {
+              redirections.entrypoint = {
+                to = "websecure";
+                scheme = "https";
+              };
+            };
           };
           websecure = {
             address = ":443";
-            http.middlewares = [
-              "default@file"
-              # "crowdsec@file"
-            ];
+            asDefault = true;
+            http = {
+              tls.certResolver = "letsencrypt";
+            };
           };
         };
         serversTransport = {
@@ -50,17 +57,11 @@
         };
 
         # Certificate resolvers
-        certificatesResolvers = {
-          letsencrypt.acme = {
-            storage = "/opt/apps/traefik/certs/acme.json";
-            caServer = "https://acme-v02.api.letsencrypt.org/directory";
-            httpchallenge.entrypoint = "web";
-          };
-          letsencrypt-staging.acme = {
-            storage = "/opt/apps/traefik/certs/acme.json";
-            caServer = "https://acme-staging-v02.api.letsencrypt.org/directory";
-            httpchallenge.entrypoint = "web";
-          };
+        certificatesResolvers.letsencrypt.acme = {
+          email = config.my.mail.contact;
+          storage = "${config.services.traefik.dataDir}/acme.json";
+          caServer = "https://acme-v02.api.letsencrypt.org/directory";
+          httpchallenge.entrypoint = "web";
         };
       };
     };

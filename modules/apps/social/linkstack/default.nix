@@ -1,7 +1,7 @@
 {
   flake.modules.nixos.linkstack = { pkgs, config, lib, ... }: {
     # Create folder
-    systemd.tmpfiles.settings."headscale_folders" = {
+    systemd.tmpfiles.settings."linkstack_folders" = {
       "/opt/docker/linkstack" = {d.mode = "0755"; d.user = "100"; d.group = "101"; };
     };
 
@@ -16,24 +16,16 @@
     virtualisation.oci-containers.containers."linkstack-server" = {
       image = "linkstackorg/linkstack:latest";
       environment = {
-        HTTPS_SERVER_NAME = config.my.linkstack.domain;
-        HTTP_SERVER_NAME = config.my.linkstack.domain;
-        LOG_LEVEL = "info";
-        PHP_MEMORY_LIMIT = "256M";
         SERVER_ADMIN = config.my.mail.contact;
         TZ = "Europe/Berlin";
-        UPLOAD_MAX_FILESIZE = "8M";
       };
       volumes = [
         "/opt/docker/linkstack:/htdocs:rw"
       ];
       ports = [
-        "127.0.0.1:8333:443"
+        "127.0.0.1:8000:80"
       ];
       log-driver = "journald";
-      extraOptions = [
-        "--hostname=linkstack"
-      ];
     };
     systemd.services."docker-linkstack-server" = {
       serviceConfig = {
@@ -70,7 +62,9 @@
           tls.certresolver = "letsencrypt";
         };
 
-        services.linkstack.loadbalancer.servers.url = "http://localhost:8333";
+        services.linkstack.loadbalancer.servers = [
+          {url = "http://localhost:8000";}
+        ];
       };
     };
   };

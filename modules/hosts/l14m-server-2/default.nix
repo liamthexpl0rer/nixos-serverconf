@@ -10,32 +10,13 @@
         # --- Users ---
         l14m
 
-        # --- Maintenance services ---
-        vm-guest
-
-        duplicati
-        traefik
-        #crowdsec
-
         # --- Core services ---
-        #authentik
-        #headscale
-        synapse
+        vm-guest
+        traefik
 
         # --- Optional services ---
-        #gitea-runner
-        vaultwarden
         linkstack
-        #minecraft
-        #mumble
-
-        # --- NAC services ---
-        #nextcloud
-        #owncast
     ]);
-
-    # Disable firewall (ensure that you're using an network firewall!)
-    networking.firewall.enable = false;
 
     # Variables
     my = {
@@ -43,7 +24,7 @@
 
       # Global mail variables
       mail = {
-        contact = "noreply@liamthexpl0rer.de";
+        contact = "liamthexpl0rer@l14mx.de";
 
         # SMTP variables
         smtp = {
