@@ -7,7 +7,7 @@
       "headscale/api_key" = { owner = "headscale"; };
 
       "headplane/cookie_secret" = { owner = "headscale"; };
-      "headscale/oidc/client_id" = { owner = "headscale"; };
+      "headplane/oidc/client_id" = { owner = "headscale"; };
       "headplane/oidc/client_secret" = { owner = "headscale"; };
     };
 
