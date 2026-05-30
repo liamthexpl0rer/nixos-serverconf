@@ -23,7 +23,7 @@
         "linkstack-data:/htdocs"
       ];
       ports = [
-        "127.0.0.1:8000:80"
+        "127.0.0.1:8443:443"
       ];
       log-driver = "journald";
     };
@@ -63,7 +63,7 @@
         };
 
         services.linkstack.loadbalancer.servers = [
-          {url = "http://localhost:8000";}
+          {url = "https://localhost:8443";}
         ];
       };
     };

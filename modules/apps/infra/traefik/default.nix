@@ -6,6 +6,7 @@
     # Service
     services.traefik = {
       enable = true;
+      group = "docker"; # Needed for docker backend
 
       # Static Configuration
       staticConfigOptions = {
@@ -54,6 +55,14 @@
         };
         serversTransport = {
           insecureSkipVerify = true;
+        };
+
+        # Providers
+        providers = {
+          docker = {
+            endpoint = "unix:///var/run/docker.sock";
+            exposedByDefault = false;
+          };
         };
 
         # Certificate resolvers
