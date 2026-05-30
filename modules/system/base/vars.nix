@@ -8,7 +8,7 @@
         default = null;
         type = lib.types.nullOr (lib.types.submodule {
           options = {
-            contact = lib.mkOption { type = lib.types.str; };
+            contact = lib.mkOption { type = lib.types.str; default = "me@example.com"; };
 
             # SMTP options
             smtp = lib.mkOption {

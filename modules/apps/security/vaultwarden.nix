@@ -8,10 +8,10 @@
         "mail/smtp/password" = { };
 
         # Vaultwarden
-        "vaultwarden/database-url" = { };
+        "vaultwarden/admin_token" = { };
       };
       templates."vaultwarden-secrets.env".content = ''
-        DATABASE_URL=${config.sops.placeholder."vaultwarden/database-url"}
+        ADMIN_TOKEN=${config.sops.placeholder."vaultwarden/admin_token"}
         SMTP_PASSWORD=${config.sops.placeholder."mail/smtp/password"}
         SMTP_USERNAME=${config.sops.placeholder."mail/smtp/username"}
       '';
@@ -26,6 +26,7 @@
       config = {
         ROCKET_ADDRESS = "127.0.0.1";
         ROCKET_PORT = 8222;
+        DATABASE_URL = "postgresql:///vaultwarden";
         DOMAIN = "https://${config.my.vaultwarden.domain}";
         RUST_BACKTRACE = 1;
         SIGNUPS_ALLOWED = false;
@@ -57,7 +58,9 @@
         };
 
         # Vaultwarden service
-        services.vaultwarden.loadbalancer.servers.url = "http://localhost:${toString config.services.vaultwarden.config.ROCKET_PORT}";
+        services.vaultwarden.loadbalancer.servers = [
+          { url = "http://localhost:${toString config.services.vaultwarden.config.ROCKET_PORT}"; }
+        ];
       };
     };
   };

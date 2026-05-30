@@ -1,21 +1,27 @@
 {
-  flake.modules.nixos.base = { config, pkgs, ... }: {
+  flake.modules.nixos.base = { lib, config, pkgs, ... }: {
     # SOPS secrets
-    sops.secrets = {
-      "postgres/password" = { };
+    sops = {
+      secrets = {
+        "postgres/password" = lib.mkIf config.services.postgresql.enable { };
+      };
+      templates."postgres.sh" = lib.mkIf config.services.postgresql.enable {
+        owner = "postgres";
+        content = ''
+          alter user postgres with password '${config.sops.placeholder."postgres/password"}';
+        '';
+      };
     };
 
     # Configuration
     services.postgresql = {
       package = pkgs.postgresql_18;
-      initialScript = pkgs.writeText "init-sql-script" ''
-        alter user postgres with password '${config.sops.placeholder."postgres/password"}';
-      '';
+      initialScript = config.sops.templates."postgres.sh".path;
     };
 
     # Backups
     services.postgresqlBackup = {
-      enable = true;
+      enable = config.services.postgresql.enable;
       location = "/opt/backup/postgresql";
       backupAll = true;
     };

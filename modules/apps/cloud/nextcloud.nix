@@ -95,7 +95,9 @@
           };
         };
 
-        services.nextcloud.loadbalancer.servers.url = "http://127.0.0.1:8889";
+        services.nextcloud.loadbalancer.servers = [
+          { url = "http://127.0.0.1:8889"; }
+        ];
       };
     };
   };
