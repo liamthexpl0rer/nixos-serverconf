@@ -3,6 +3,11 @@
     # Open required network ports
     networking.firewall.allowedTCPPorts = [ 80 443 ];
 
+    # Create folder
+    systemd.tmpfiles.settings."traefik_folders" = {
+      "/var/log/traefik" = {d.mode = "0755"; d.user = "traefik"; d.group = "traefik"; };
+    };
+
     # Service
     services.traefik = {
       enable = true;
@@ -50,6 +55,7 @@
             asDefault = true;
             http = {
               tls.certResolver = "letsencrypt";
+              middlewares = [ "default@file" ];
             };
           };
         };
