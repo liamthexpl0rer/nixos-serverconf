@@ -7,9 +7,6 @@
         "mail/smtp/username" = { };
         "mail/smtp/password" = { };
 
-        # Synapse default
-        "synapse/postgresql/password" = { };
-
         # Synapse OIDC
         "synapse/oidc/client_secret" = { };
 
@@ -26,10 +23,6 @@
         email:
           smtp_user: ${config.sops.placeholder."mail/smtp/username"};
           smtp_pass: ${config.sops.placeholder."mail/smtp/password"};
-
-        database:
-          args:
-            password: ${config.sops.placeholder."synapse/postgresql/password"};
 
         oidc_providers:
           client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"};
@@ -65,9 +58,8 @@
         database = {
           name = "psycopg2";
           args = {
-            host = "127.0.0.1";
+            host = "/var/run/postgresql";
             dbname = "synapse";
-            user = "synapse";
             cp_min = 5;
             cp_max = 10;
           };
