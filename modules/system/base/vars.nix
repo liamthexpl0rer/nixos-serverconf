@@ -73,7 +73,6 @@
               type = lib.types.submodule {
                 options = {
                   issuer = lib.mkOption { type = lib.types.str; };
-                  client_id = lib.mkOption { type = lib.types.str; default = null; };
                 };
               };
             };
@@ -93,7 +92,6 @@
               type = lib.types.submodule {
                 options = {
                   issuer = lib.mkOption { type = lib.types.str; };
-                  client_id = lib.mkOption { type = lib.types.str; default = null; };
                 };
               };
             };

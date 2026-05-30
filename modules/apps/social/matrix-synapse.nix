@@ -8,6 +8,7 @@
         "mail/smtp/password" = { };
 
         # Synapse OIDC
+        "synapse/oidc/client_id" = { };
         "synapse/oidc/client_secret" = { };
 
         # Synapse secrets
@@ -25,6 +26,7 @@
           smtp_pass: ${config.sops.placeholder."mail/smtp/password"}
 
         oidc_providers:
+          client_id: ${config.sops.placeholder."synapse/oidc/client_id"}
           client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
       '';
     };
@@ -103,7 +105,6 @@
           idp_name = "Authentik";
           discover = true;
           issuer = config.my.synapse.oidc.issuer;
-          client_id = config.my.synapse.oidc.client_id;
           scopes = [ "openid" "profile" "email" ];
           user_mapping_provider = {
             config = {

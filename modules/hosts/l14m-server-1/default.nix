@@ -17,12 +17,13 @@
         # --- Optional services ---
         authentik
         vaultwarden
-        headscale
+        # headscale
+        synapse
         linkstack
 
         # --- NAK services ---
         nextcloud
-        owncast
+        # owncast
     ]);
 
     # Service configuration

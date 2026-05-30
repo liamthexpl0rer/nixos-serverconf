@@ -2,10 +2,12 @@
   flake.modules.nixos.headscale = { config, ... }: {
     # SOPS secrets
     sops.secrets = {
+      "headscale/oidc/client_id" = { owner = "headscale"; };
       "headscale/oidc/client_secret" = { owner = "headscale"; };
       "headscale/api_key" = { owner = "headscale"; };
 
       "headplane/cookie_secret" = { owner = "headscale"; };
+      "headscale/oidc/client_id" = { owner = "headscale"; };
       "headplane/oidc/client_secret" = { owner = "headscale"; };
     };
 
@@ -51,8 +53,8 @@
         # OIDC configuration
         oidc = {
           issuer = config.my.headscale.oidc.issuer;
-          client_id = config.my.headscale.oidc.client_id;
-          client_secret_path = "${config.sops.secrets."headscale/oidc/client_secret".path}";
+          client_id = config.sops.secrets."headscale/oidc/client_id".path;
+          client_secret_path = config.sops.secrets."headscale/oidc/client_secret".path;
         };
       };
     };
@@ -71,7 +73,7 @@
         # OIDC configuration
         oidc = {
           issuer = config.my.headplane.oidc.issuer;
-          client_id = config.my.headplane.oidc.client_id;
+          client_id = config.sops.secrets."headplane/oidc/client_id".path;
           client_secret_path = config.sops.secrets."headplane/oidc/client_secret".path;
           headscale_api_key_path = config.sops.secrets."headscale/api_key".path;
         };
