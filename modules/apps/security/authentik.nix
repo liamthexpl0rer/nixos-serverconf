@@ -14,7 +14,6 @@
 
         # Authentik
         "authentik/secret" = { };
-        "authentik/postgresql/password" = { };
       };
       # Environment file
       templates."authentik.env".content = ''
