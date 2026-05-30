@@ -51,13 +51,12 @@
 
             # OIDC options
             oidc = lib.mkOption {
-              default = null;
-              type = lib.types.nullOr (lib.types.submodule {
+              type = lib.types.submodule {
                 options = {
                   issuer = lib.mkOption { type = lib.types.str; };
-                  client_id = lib.mkOption { type = lib.types.str; };
+                  client_id = lib.mkOption { type = lib.types.str; default = null; };
                 };
-              });
+              };
             };
           };
         };
@@ -71,13 +70,12 @@
 
             # OIDC options
             oidc = lib.mkOption {
-              default = null;
-              type = lib.types.nullOr (lib.types.submodule {
+              type = lib.types.submodule {
                 options = {
                   issuer = lib.mkOption { type = lib.types.str; };
-                  client_id = lib.mkOption { type = lib.types.str; };
+                  client_id = lib.mkOption { type = lib.types.str; default = null; };
                 };
-              });
+              };
             };
           };
         };
@@ -92,13 +90,12 @@
 
             # OIDC options
             oidc = lib.mkOption {
-              default = null;
-              type = lib.types.nullOr (lib.types.submodule {
+              type = lib.types.submodule {
                 options = {
                   issuer = lib.mkOption { type = lib.types.str; };
-                  client_id = lib.mkOption { type = lib.types.str; };
+                  client_id = lib.mkOption { type = lib.types.str; default = null; };
                 };
-              });
+              };
             };
           };
         };
@@ -163,6 +160,10 @@
       onlyoffice.domain = lib.mkDefault "office.${config.my.domain}";
       owncast.domain = lib.mkDefault "live.${config.my.domain}";
       linkstack.domain = lib.mkDefault "linkstack.${config.my.domain}";
+
+      synapse.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/matrix";
+      headscale.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headscale";
+      headplane.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headplane";
     };
   };
 }

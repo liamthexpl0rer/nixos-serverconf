@@ -24,6 +24,17 @@
         startAt = "05:00:00";
       };
 
+      # Nextcloud Apps
+      extraApps = with config.services.nextcloud.package.packages.apps; {
+        inherit user_oidc contacts groupfolders;
+
+        attendance = pkgs.fetchNextcloudApp {
+          url = "https://github.com/luflow/attendance/releases/download/v1.39.1/attendance.tar.gz";
+          sha256 = "dAVjb9OaYbpQraLX9y47AcOJUL3efeLBnKlbPAYrJn0=";
+          license = "agpl3Only";
+        };
+      };
+
       # Configuration
       config = {
         # Database
@@ -35,9 +46,14 @@
         adminuser = "admin";
         adminpassFile = config.sops.secrets."nextcloud/adminpass".path;
       };
+      phpOptions = {
+        "opcache.interned_strings_buffer" = "16";
+        "opcache.memory_consumption" = "256";
+      };
 
       settings = {
         # General settings
+        log_type = "file";
         maintenance_window_start = "1";
         default_phone_region = "DE";
         defaultapp = "dashboard,files,attendance";

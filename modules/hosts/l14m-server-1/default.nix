@@ -29,6 +29,7 @@
     my = {
       # SLD and subdomains
       domain = "liamthexpl0rer.de";
+      linkstack.domain = "me.liamthexpl0rer.de";
       nextcloud.domain = "nak-cloud.l14mx.de";
       onlyoffice.domain = "nak-office.l14mx.de";
       owncast.domain = "nak-live.l14mx.de";
