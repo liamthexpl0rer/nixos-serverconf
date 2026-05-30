@@ -1,17 +1,21 @@
 {
-  flake.modules.nixos.nextcloud = { config, ... }: {
+  flake.modules.nixos.nextcloud = { config, pkgs, ... }: {
     # SOPS secrets
     sops = {
       secrets = {
         # SMTP mail configuration
         "mail/smtp/username" = { };
         "mail/smtp/password" = { };
+
+        # Nextcloud secrets
+        "nextcloud/adminpass" = { owner = "nextcloud"; };
       };
     };
 
     # Configuration
     services.nextcloud = {
       enable = true;
+      package = pkgs.nextcloud33;
       hostName = config.my.nextcloud.domain;
 
       # Auto updates
@@ -28,7 +32,8 @@
         dbname = "nextcloud";
 
         # User
-        adminuser = null;
+        adminuser = "admin";
+        adminpassFile = config.sops.secrets."nextcloud/adminpass".path;
       };
 
       settings = {

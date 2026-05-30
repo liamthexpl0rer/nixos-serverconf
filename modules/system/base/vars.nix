@@ -34,7 +34,7 @@
         };
       };
 
-      # Authnentik options
+      # Authentik options
       authentik = lib.mkOption {
         type = lib.types.submodule {
           options = {
