@@ -6,16 +6,7 @@
         # SMTP mail configuration
         "mail/smtp/username" = { };
         "mail/smtp/password" = { };
-
-        # Nextcloud configuration
-        "nak-nextcloud/postgresql/password" = { };
       };
-    };
-
-    # Nextcloud variables
-    my = {
-      nextcloud.domain = "nak-cloud.test.liamthexpl0rer.de";
-      onlyoffice.domain = "nak-office.test.liamthexpl0rer.de";
     };
 
     # Configuration
@@ -33,10 +24,8 @@
       config = {
         # Database
         dbtype = "pgsql";
-        dbhost = "127.0.0.1";
+        dbhost = "/var/run/postgresql";
         dbname = "nextcloud";
-        dbuser = "nextcloud";
-        dbpassFile = "${config.sops.secrets."nak-nextcloud/postgresql/password".path}";
 
         # User
         adminuser = null;
