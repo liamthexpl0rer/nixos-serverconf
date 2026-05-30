@@ -62,9 +62,7 @@
           tls.certresolver = "letsencrypt";
         };
 
-        services.linkstack.loadbalancer.servers = [
-          {url = "https://localhost:8443";}
-        ];
+        services.linkstack.loadbalancer.servers = [{url = "https://localhost:8443";}];
       };
     };
   };

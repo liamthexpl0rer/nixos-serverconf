@@ -96,8 +96,8 @@
           };
         };
 
-        services.headscale.loadbalancer.servers.url = "http://localhost:${toString config.services.headscale.port}";
-        services.headplane.loadbalancer.servers.url = "http://localhost:${toString config.services.headplane.settings.server.port}";
+        services.headscale.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.headscale.port}"; }];
+        services.headplane.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.headplane.settings.server.port}"; }];
       };
     };
   };

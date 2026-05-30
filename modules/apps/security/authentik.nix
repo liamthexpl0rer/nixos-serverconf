@@ -66,7 +66,7 @@
         };
 
         # Authentik service
-        services.authentik.loadbalancer.servers.url = "http://127.0.0.1:9000";
+        services.authentik.loadbalancer.servers = [{ url = "http://localhost:9000"; }];
       };
     };
   };

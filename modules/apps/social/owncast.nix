@@ -18,9 +18,7 @@
         };
 
         # Owncast service
-        services.owncast.loadbalancer.servers = [
-          {url = "http://localhost:8080";}
-        ];
+        services.owncast.loadbalancer.servers = [{ url = "http://localhost:8080"; }];
       };
     };
   };

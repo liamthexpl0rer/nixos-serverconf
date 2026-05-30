@@ -193,8 +193,8 @@
           };
         };
 
-        services.synapse-server.loadbalancer.servers.url = "http://127.0.0.1:8008";
-        services.synapse-nginx.loadbalancer.servers.url = "http://127.0.0.1:8888";
+        services.synapse-server.loadbalancer.servers = [{ url = "http://127.0.0.1:8008"; }];
+        services.synapse-nginx.loadbalancer.servers = [{ url = "http://127.0.0.1:8888"; }];
       };
     };
   };

@@ -16,16 +16,12 @@
           service = "duplicati";
           entrypoints = "websecure";
           rule = "Host(`${config.my.duplicati.domain}`)";
-          middlewares = [
-            "authentik@file"
-            "crowdsec@file"
-            "default@file"
-          ];
+          # middlewares = [ "authentik@file" ];
           tls.certresolver = "letsencrypt";
         };
 
         # Duplicati service
-        services.duplicati.loadbalancer.servers.url = "http://127.0.0.1:8200";
+        services.duplicati.loadbalancer.servers = [{ url = "http://127.0.0.1:8200"; }];
       };
     };
   };
