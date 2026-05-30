@@ -16,24 +16,42 @@
         "synapse/secret/macaroon_secret_key" = { };
         "synapse/secret/form_secret" = { };
       };
-      templates."synapse-secrets.yaml".content = ''
-        registration_shared_secret: ${config.sops.placeholder."synapse/secret/registration_shared_secret"}
-        macaroon_secret_key: ${config.sops.placeholder."synapse/secret/macaroon_secret_key"}
-        form_secret: ${config.sops.placeholder."synapse/secret/form_secret"}
+      templates."synapse-secrets.yaml" = {
+        owner = "matrix-synapse";
+        content = ''
+          registration_shared_secret: ${config.sops.placeholder."synapse/secret/registration_shared_secret"}
+          macaroon_secret_key: ${config.sops.placeholder."synapse/secret/macaroon_secret_key"}
+          form_secret: ${config.sops.placeholder."synapse/secret/form_secret"}
 
-        email:
-          smtp_user: ${config.sops.placeholder."mail/smtp/username"}
-          smtp_pass: ${config.sops.placeholder."mail/smtp/password"}
+          email:
+            smtp_user: ${config.sops.placeholder."mail/smtp/username"}
+            smtp_pass: ${config.sops.placeholder."mail/smtp/password"}
+            notif_from: "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>"
 
-        oidc_providers:
-          client_id: ${config.sops.placeholder."synapse/oidc/client_id"}
-          client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
-      '';
+          oidc_providers:
+            - idp_id: authentik
+              idp_name: Authentik
+              discover: true
+              issuer: ${config.my.synapse.oidc.issuer}
+              client_id: ${config.sops.placeholder."synapse/oidc/client_id"}
+              client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
+              scopes:
+                - openid
+                - profile
+                - email
+              user_mapping_provider:
+                config:
+                  localpart_template: "{{ user.preferred_username }}"
+                  display_name_template: "{{ user.name|capitalize }}"
+        '';
+      };
     };
 
     # Configuration
     services.matrix-synapse = {
       enable = true;
+      extras = [ "oidc" ];
+      extraConfigFiles = [ config.sops.templates."synapse-secrets.yaml".path ];
 
       # Configuration
       settings = {
@@ -92,27 +110,11 @@
           require_transport_security = true;
           enable_tls = true;
           enable_notifs = true;
-          notif_from = "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>";
           notif_for_new_users = false;
           client_base_url = "https://${config.my.synapse.domain}";
           validation_token_lifetime = "15m";
           invite_client_location = "https://app.cinny.in";
         };
-
-        # OIDC
-        oidc_providers = [{
-          idp_id = "authentik";
-          idp_name = "Authentik";
-          discover = true;
-          issuer = config.my.synapse.oidc.issuer;
-          scopes = [ "openid" "profile" "email" ];
-          user_mapping_provider = {
-            config = {
-              localpart_template = "{{ user.preferred_username }}";
-              display_name_template = "{{ user.name|capitalize }}";
-            };
-          };
-        }];
 
         # Experimental features
         experimental_features = {

@@ -30,6 +30,8 @@
     my = {
       # SLD and subdomains
       domain = "liamthexpl0rer.de";
+      synapse.server_name = "l14mx.de";
+      synapse.domain = "chat.l14mx.de";
       linkstack.domain = "me.liamthexpl0rer.de";
       nextcloud.domain = "nak-cloud.l14mx.de";
       onlyoffice.domain = "nak-office.l14mx.de";
