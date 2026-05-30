@@ -3,9 +3,6 @@
     # Configuration
     services.duplicati = {
       enable = true;
-
-      # Maybe I will add something here (encryption key?)
-      parameters = '''';
     };
 
     # Traefik Proxy
@@ -16,12 +13,12 @@
           service = "duplicati";
           entrypoints = "websecure";
           rule = "Host(`${config.my.duplicati.domain}`)";
-          # middlewares = [ "authentik@file" ];
+          middlewares = [ "authentik@file" ];
           tls.certresolver = "letsencrypt";
         };
 
         # Duplicati service
-        services.duplicati.loadbalancer.servers = [{ url = "http://127.0.0.1:8200"; }];
+        services.duplicati.loadbalancer.servers = [{ url = "http://localhost:8200"; }];
       };
     };
   };

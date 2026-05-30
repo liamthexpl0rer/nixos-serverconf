@@ -1,6 +1,6 @@
 { config, pkgs, ... }: {
 
-  flake.modules.nixos."hosts/l14m-server-1" = { pkgs, ... }: {
+  flake.modules.nixos."hosts/l14m-server-2" = { pkgs, ... }: {
     imports = [
       # Include the results of the hardware scan.
       ./_hardware-configuration.nix
@@ -10,40 +10,33 @@
         # --- Users ---
         l14m
 
-        # --- Maintenance services ---
-        vm-guest
-
-        duplicati
-        traefik
-        crowdsec
-
         # --- Core services ---
-        authentik
-        headscale
-        synapse
+        vm-guest
+        traefik
 
         # --- Optional services ---
-        gitea-runner
+        authentik
         vaultwarden
+        headscale
         linkstack
-        # minecraft
-        # mumble
 
-        # --- NAC services ---
+        # --- NAK services ---
         nextcloud
         owncast
     ]);
 
-    # Disable firewall (ensure that you're using an network firewall!)
-    networking.firewall.enable = false;
-
     # Variables
     my = {
-      domain = "test.liamthexpl0rer.de";
+      # SLD and subdomains
+      domain = "liamthexpl0rer.de";
+      nextcloud.domain = "nak-cloud.l14mx.de";
+      onlyoffice.domain = "nak-office.l14mx.de";
+      owncast.domain = "nak-live.l14mx.de";
+
 
       # Global mail variables
       mail = {
-        contact = "noreply@liamthexpl0rer.de";
+        contact = "liamthexpl0rer@l14mx.de";
 
         # SMTP variables
         smtp = {
