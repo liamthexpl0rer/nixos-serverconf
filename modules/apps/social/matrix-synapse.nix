@@ -16,23 +16,17 @@
         "synapse/secret/form_secret" = { };
       };
       templates."synapse-secrets.yaml".content = ''
-        registration_shared_secret: ${config.sops.placeholder."synapse/secret/registration_shared_secret"};
-        macaroon_secret_key: ${config.sops.placeholder."synapse/secret/macaroon_secret_key"};
-        form_secret: ${config.sops.placeholder."synapse/secret/form_secret"};
+        registration_shared_secret: ${config.sops.placeholder."synapse/secret/registration_shared_secret"}
+        macaroon_secret_key: ${config.sops.placeholder."synapse/secret/macaroon_secret_key"}
+        form_secret: ${config.sops.placeholder."synapse/secret/form_secret"}
 
         email:
-          smtp_user: ${config.sops.placeholder."mail/smtp/username"};
-          smtp_pass: ${config.sops.placeholder."mail/smtp/password"};
+          smtp_user: ${config.sops.placeholder."mail/smtp/username"}
+          smtp_pass: ${config.sops.placeholder."mail/smtp/password"}
 
         oidc_providers:
-          client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"};
+          client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
       '';
-    };
-
-    # Synapse variables
-    my.synapse.oidc = {
-      issuer = "";
-      client_id = "";
     };
 
     # Configuration
@@ -59,7 +53,7 @@
           name = "psycopg2";
           args = {
             host = "/var/run/postgresql";
-            dbname = "synapse";
+            database = "matrix-synapse";
             cp_min = 5;
             cp_max = 10;
           };
@@ -131,7 +125,7 @@
     services.nginx = {
       enable = true;
 
-      virtualHosts."localhost" = {
+      virtualHosts."${config.my.synapse.server_name}" = {
         listen = [{ addr = "127.0.0.1"; port = 8888; }];
 
         locations = {
@@ -163,8 +157,8 @@
     services.postgresql = {
       enable = true;
 
-      ensureUsers = [{ name = "synapse"; ensureDBOwnership = true; }];
-      ensureDatabases = [ "synapse" ];
+      ensureUsers = [{ name = "matrix-synapse"; ensureDBOwnership = true; }];
+      ensureDatabases = [ "matrix-synapse" ];
     };
 
     # Traefik Proxy
