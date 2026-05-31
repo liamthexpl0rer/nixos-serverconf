@@ -19,6 +19,9 @@
       };
     };
 
+    # Open required network ports
+    networking.firewall.allowedTCPPorts = [ 3478 50443 ];
+
     # Headscale
     services.headscale = {
       enable = true;
