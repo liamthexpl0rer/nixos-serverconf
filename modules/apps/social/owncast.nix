@@ -25,18 +25,6 @@
         # Owncast service
         services.owncast.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.owncast.port}"; }];
       };
-
-      # RTMP (TCP)
-      tcp = {
-        routers.owncast-rtmp = {
-          service = "owncast-rtmp";
-          entrypoints = "websecure";
-          rule = "HostSNI(`*`)";
-        };
-
-        # TCP service
-        services.owncast-rtmp.loadbalancer.server.address = "localhost:${toString config.services.owncast.rtmp-port}";
-      };
     };
   };
 }
