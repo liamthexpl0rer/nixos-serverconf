@@ -63,9 +63,6 @@
       enable = true;
 
       settings = {
-        # File paths
-        oidc.user_storage_file = "/var/lib/headplane/users.json";
-
         # Cookie secret
         server.cookie_secret_path = config.sops.secrets."headplane/cookie_secret".path;
 

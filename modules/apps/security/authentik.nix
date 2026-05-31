@@ -17,6 +17,9 @@
       };
       # Environment file
       templates."authentik.env".content = ''
+        AUTHENTIK_LISTEN__HTTP=127.0.0.1:9000
+        AUTHENTIK_LISTEN__HTTPS=127.0.0.1:9443
+        AUTHENTIK_LISTEN__METRICS=127.0.0.1:9300
         AUTHENTIK_EMAIL__FROM=${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}
         AUTHENTIK_EMAIL__HOST=${config.my.mail.smtp.host}
         AUTHENTIK_EMAIL__PASSWORD=${config.sops.placeholder."mail/smtp/password"}

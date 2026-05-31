@@ -12,18 +12,21 @@
 
         # --- Core services ---
         vm-guest
+        duplicati
         traefik
 
         # --- Optional services ---
         authentik
         vaultwarden
-        # headscale
+        headscale
         synapse
+        gitea-runner
         linkstack
+        minecraft
 
         # --- NAK services ---
         nextcloud
-        # owncast
+        owncast
     ]);
 
     # Service configuration
