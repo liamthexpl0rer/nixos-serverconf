@@ -73,6 +73,7 @@
               type = lib.types.submodule {
                 options = {
                   issuer = lib.mkOption { type = lib.types.str; };
+                  client_id = lib.mkOption { type = lib.types.str; default = null; };
                 };
               };
             };
@@ -160,8 +161,8 @@
       linkstack.domain = lib.mkDefault "linkstack.${config.my.domain}";
 
       synapse.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/matrix";
-      headscale.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headscale";
-      headplane.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headplane";
+      headscale.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headscale/";
+      headplane.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headplane/";
     };
   };
 }
