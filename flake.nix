@@ -2,7 +2,7 @@
   description = "NixOS configuration with flake-parts";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nur.url = "github:nix-community/NUR";
     systems.url = "github:nix-systems/default";
 
