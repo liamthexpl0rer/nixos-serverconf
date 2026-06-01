@@ -11,15 +11,9 @@
     };
 
     # ACLs for accessing files
-    fileSystems."/".options = [ "acl" ];
-    system.activationScripts.duplicatiAcl = {
-      text = ''
-        ${pkgs.acl}/bin/setfacl -R -m u:duplicati:rX /var/lib
-        ${pkgs.acl}/bin/setfacl -R -d -m u:duplicati:rX /var/lib
-        ${pkgs.acl}/bin/setfacl -R -m u:duplicati:rX /opt
-        ${pkgs.acl}/bin/setfacl -R -d -m u:duplicati:rX /opt
-      '';
-      deps = [ "users" ];
+    systemd.services.duplicati.serviceConfig = {
+      AmbientCapabilities = [ "CAP_DAC_READ_SEARCH" ];
+      CapabilityBoundingSet = [ "CAP_DAC_READ_SEARCH" ];
     };
 
     # Set environment variables
