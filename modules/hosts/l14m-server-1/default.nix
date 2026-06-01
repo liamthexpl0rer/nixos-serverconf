@@ -20,7 +20,7 @@
         vaultwarden
         headscale
         synapse
-        gitea-runner
+        #gitea-runner
         linkstack
         minecraft
 
