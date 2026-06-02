@@ -175,15 +175,15 @@
             tls.certresolver = "letsencrypt";
           };
           synapse-nginx = {
-            service = "synapse-server";
+            service = "synapse-nginx";
               entrypoints = "websecure";
               rule = "Host(`${config.my.synapse.server_name}`)";
               tls.certresolver = "letsencrypt";
           };
         };
 
-        services.synapse-server.loadbalancer.servers = [{ url = "http://127.0.0.1:8008"; }];
-        services.synapse-nginx.loadbalancer.servers = [{ url = "http://127.0.0.1:8888"; }];
+        services.synapse-server.loadbalancer.servers = [{ url = "http://localhost:8008"; }];
+        services.synapse-nginx.loadbalancer.servers = [{ url = "http://localhost:8888"; }];
       };
     };
   };
