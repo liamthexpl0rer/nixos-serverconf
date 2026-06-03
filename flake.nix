@@ -16,6 +16,9 @@
 
     authentik-nix.url = "github:nix-community/authentik-nix";
     authentik-nix.inputs.flake-parts.follows = "flake-parts";
+
+    # CrowdSec refactored module (nixpkgs PR #446307) — remove once merged
+    nixpkgs-crowdsec.url = "github:TornaxO7/nixpkgs/crowdsec";
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; }
