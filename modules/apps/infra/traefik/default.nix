@@ -70,7 +70,7 @@
             asDefault = true;
             http = {
               tls.certResolver = "letsencrypt";
-              middlewares = [ "default@file" ];
+              middlewares = [ "crowdsec@file" "default@file" ];
             };
           };
         };

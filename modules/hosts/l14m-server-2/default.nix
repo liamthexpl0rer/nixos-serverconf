@@ -12,10 +12,13 @@
 
         # --- Core services ---
         vm-guest
+        crowdsec
         traefik
 
         # --- Optional services ---
+        vaultwarden
         linkstack
+        nextcloud
     ]);
 
     # Variables
