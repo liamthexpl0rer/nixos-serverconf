@@ -8,8 +8,9 @@
     services.traefik.dynamicConfigOptions = {
       http.middlewares.crowdsec.plugin.crowdsec-bouncer = {
         enabled = true;
+        crowdsecLapiHost = "localhost:8080";
         crowdsecLapiKeyFile = config.sops.secrets."crowdsec/bouncer-key-traefik".path;
-      forwardedHeadersCustomName = "X-Real-Ip";
+        forwardedHeadersCustomName = "X-Real-Ip";
 
         # IP ranges for BunnyCDN
         forwardedHeadersTrustedIps = [
