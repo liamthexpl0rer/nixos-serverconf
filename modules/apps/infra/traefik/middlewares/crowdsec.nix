@@ -11,7 +11,11 @@
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       wantedBy = [ "multi-user.target" ];
-      serviceConfig.Type = "oneshot";
+      serviceConfig = {
+        Type = "oneshot";
+        User = "traefik";
+        Group = "traefik";
+      };
       path = [ pkgs.curl pkgs.jq ];
       script = ''
         IPS=$(curl -sf https://bunnycdn.com/api/system/edgeserverlist) || {
