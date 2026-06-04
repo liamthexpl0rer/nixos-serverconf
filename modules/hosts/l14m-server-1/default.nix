@@ -13,6 +13,7 @@
         # --- Core services ---
         vm-guest
         duplicati
+        crowdsec
         traefik
 
         # --- Optional services ---
