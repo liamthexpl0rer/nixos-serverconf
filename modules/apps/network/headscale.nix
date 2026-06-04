@@ -25,6 +25,8 @@
     # Headscale
     services.headscale = {
       enable = true;
+      port = 8111;
+
       settings = {
         # File paths
         database.sqlite.path = "/var/lib/headscale/db.sqlite";
