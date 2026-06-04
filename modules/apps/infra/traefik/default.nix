@@ -20,11 +20,6 @@
           d.user = "traefik";
           d.group = "traefik";
         };
-        "/var/lib/traefik/dynamic" = {
-          d.mode = "0755";
-          d.user = "traefik";
-          d.group = "traefik";
-        };
       };
     };
 
@@ -88,12 +83,6 @@
           docker = lib.mkIf config.virtualisation.docker.enable {
             endpoint = "unix:///var/run/docker.sock";
             exposedByDefault = false;
-          };
-          # Override the NixOS module's single-file provider with a watched directory,
-          # allowing runtime-written configs (e.g. crowdsec IPs) alongside nix-generated ones.
-          file = {
-            directory = "/var/lib/traefik/dynamic";
-            watch = true;
           };
         };
 
