@@ -17,11 +17,12 @@
     services.crowdsec = {
       enable = true;
       package = inputs.nixpkgs-crowdsec.legacyPackages.${pkgs.system}.crowdsec;
-      extraGroups = [ "traefik" ];
+
       hub.collections = [
         "crowdsecurity/linux"
         "crowdsecurity/traefik"
-        ];
+      ];
+      readOnlyPaths = [ "/var/log/traefik" ];
 
       settings = {
         console.enrollKeyFile = config.sops.secrets."crowdsec/console-enroll-key".path;
