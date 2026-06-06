@@ -1,0 +1,190 @@
+{
+  flake.modules.nixos.synapse = { config, ... }: {
+    # SOPS secrets
+    sops = {
+      secrets = {
+        # SMTP mail
+        "mail/smtp/username" = { };
+        "mail/smtp/password" = { };
+
+        # Synapse OIDC
+        "synapse/oidc/client_id" = { };
+        "synapse/oidc/client_secret" = { };
+
+        # Synapse secrets
+        "synapse/secret/registration_shared_secret" = { };
+        "synapse/secret/macaroon_secret_key" = { };
+        "synapse/secret/form_secret" = { };
+      };
+      templates."synapse-secrets.yaml" = {
+        owner = "matrix-synapse";
+        content = ''
+          registration_shared_secret: ${config.sops.placeholder."synapse/secret/registration_shared_secret"}
+          macaroon_secret_key: ${config.sops.placeholder."synapse/secret/macaroon_secret_key"}
+          form_secret: ${config.sops.placeholder."synapse/secret/form_secret"}
+
+          email:
+            smtp_user: ${config.sops.placeholder."mail/smtp/username"}
+            smtp_pass: ${config.sops.placeholder."mail/smtp/password"}
+            notif_from: "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>"
+
+          oidc_providers:
+            - idp_id: authentik
+              idp_name: Authentik
+              discover: true
+              issuer: ${config.my.synapse.oidc.issuer}
+              client_id: ${config.sops.placeholder."synapse/oidc/client_id"}
+              client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
+              scopes:
+                - openid
+                - profile
+                - email
+              user_mapping_provider:
+                config:
+                  localpart_template: "{{ user.preferred_username }}"
+                  display_name_template: "{{ user.name|capitalize }}"
+        '';
+      };
+    };
+
+    # Configuration
+    services.matrix-synapse = {
+      enable = true;
+      extras = [ "oidc" ];
+      extraConfigFiles = [ config.sops.templates."synapse-secrets.yaml".path ];
+
+      # Configuration
+      settings = {
+        server_name = config.my.synapse.server_name;
+        public_baseurl = "https://${config.my.synapse.domain}";
+        listeners = [{
+          port = 8008;
+          resources = [{
+            compress = false;
+            names = [ "client" "federation" ];
+          }];
+          tls = false;
+          type = "http";
+          x_forwarded = true;
+        }];
+
+        # Database
+        database = {
+          name = "psycopg2";
+          args = {
+            host = "/var/run/postgresql";
+            database = "matrix-synapse";
+            cp_min = 5;
+            cp_max = 10;
+          };
+        };
+
+        log_config = "${config.services.matrix-synapse.dataDir}/homeserver.log.config";
+        media_store_path = "${config.services.matrix-synapse.dataDir}/media_store";
+        report_stats = false;
+        signing_key_path = "${config.services.matrix-synapse.dataDir}/homeserver.signing.key";
+        trusted_key_servers = [{ server_name = "matrix.org"; }];
+        max_event_delay_duration = "24h";
+        rc_message = {
+          per_second = 0.5;
+          burst_count = 30;
+        };
+        rc_delayed_event_mgmt = {
+          per_second = 1;
+          burst_count = 20;
+        };
+
+        # Retention
+        retention = {
+          enabled = true;
+          default_policy = {
+            min_lifetime = "4w";
+            max_lifetime = "1y";
+          };
+        };
+
+        # E-Mail
+        email = {
+          smtp_host = config.my.mail.smtp.host;
+          smtp_port = config.my.mail.smtp.port;
+          require_transport_security = true;
+          enable_tls = true;
+          enable_notifs = true;
+          notif_for_new_users = false;
+          client_base_url = "https://${config.my.synapse.domain}";
+          validation_token_lifetime = "15m";
+          invite_client_location = "https://app.cinny.in";
+        };
+
+        # Experimental features
+        experimental_features = {
+          msc3266_enabled = true;
+          msc4222_enabled = true;
+        };
+      };
+    };
+
+    # NGINX Configuration
+    services.nginx = {
+      enable = true;
+
+      virtualHosts."${config.my.synapse.server_name}" = {
+        listen = [{ addr = "127.0.0.1"; port = 8888; }];
+
+        locations = {
+          "/.well-known/matrix/server" = {
+            extraConfig = ''
+              access_log off;
+              add_header Access-Control-Allow-Origin *;
+              default_type application/json;
+              return 200 '{"m.server": "${config.my.synapse.domain}:443"}';
+            '';
+          };
+          "/.well-known/matrix/client" = {
+            extraConfig = ''
+              access_log off;
+              add_header Access-Control-Allow-Origin *;
+              default_type application/json;
+              return 200 '{
+                 "m.homeserver": {
+                      "base_url": "https://${config.my.synapse.domain}"
+                 }
+              }';
+            '';
+          };
+        };
+      };
+    };
+
+    # Postgres Configuration
+    services.postgresql = {
+      enable = true;
+
+      ensureUsers = [{ name = "matrix-synapse"; ensureDBOwnership = true; }];
+      ensureDatabases = [ "matrix-synapse" ];
+    };
+
+    # Traefik Proxy
+    services.traefik.dynamicConfigOptions = {
+      http = {
+        routers = {
+          synapse-server = {
+            service = "synapse-server";
+            entrypoints = "websecure";
+            rule = "Host(`${config.my.synapse.domain}`)";
+            tls.certresolver = "letsencrypt";
+          };
+          synapse-nginx = {
+            service = "synapse-nginx";
+              entrypoints = "websecure";
+              rule = "Host(`${config.my.synapse.server_name}`)";
+              tls.certresolver = "letsencrypt";
+          };
+        };
+
+        services.synapse-server.loadbalancer.servers = [{ url = "http://localhost:8008"; }];
+        services.synapse-nginx.loadbalancer.servers = [{ url = "http://localhost:8888"; }];
+      };
+    };
+  };
+}

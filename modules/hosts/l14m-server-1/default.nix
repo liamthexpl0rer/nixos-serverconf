@@ -10,43 +10,51 @@
         # --- Users ---
         l14m
 
-        # --- Maintenance services ---
-        vm-guest
-
-        duplicati
-        traefik
-        crowdsec
-        watchtower
-
-        # --- Database services ---
-        postgres
-
         # --- Core services ---
-        authentik
-        headscale
-        synapse
+        vm-guest
+        duplicati
+        crowdsec
+        traefik
 
         # --- Optional services ---
-        gitea-runner
+        authentik
         vaultwarden
+        headscale
+        synapse
+        #gitea-runner
         linkstack
         minecraft
-        # mumble
 
-        # --- NAC services ---
+        # --- NAK services ---
         nextcloud
         owncast
     ]);
 
-    home-manager.users.l14m = {
-      imports = with config.flake.modules.homeManager; [
-        base
-      ];
-      home.stateVersion = "25.11";
-    };
+    # Service configuration
+    my = {
+      # SLD and subdomains
+      domain = "liamthexpl0rer.de";
+      synapse.server_name = "l14mx.de";
+      synapse.domain = "chat.l14mx.de";
+      linkstack.domain = "me.liamthexpl0rer.de";
+      nextcloud.domain = "nak-cloud.l14mx.de";
+      onlyoffice.domain = "nak-office.l14mx.de";
+      owncast.domain = "nak-live.l14mx.de";
 
-    # Disable firewall
-    networking.firewall.enable = false;
+
+      # Global mail variables
+      mail = {
+        contact = "liamthexpl0rer@l14mx.de";
+
+        # SMTP variables
+        smtp = {
+          from_address = "noreply";
+          from_domain = "liamthexpl0rer.de";
+          host = "smtp.lettermint.co";
+          port = 587;
+        };
+      };
+    };
 
     # This value determines the NixOS release from which the default
     # settings for stateful data, like file locations and database versions

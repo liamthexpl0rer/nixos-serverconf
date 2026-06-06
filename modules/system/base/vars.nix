@@ -1,0 +1,168 @@
+{
+  flake.modules.nixos.base = { lib, config, ... }: {
+    options.my = {
+      domain = lib.mkOption { type = lib.types.str; default = "example.com"; };
+
+      # Global mail options
+      mail = lib.mkOption {
+        default = null;
+        type = lib.types.nullOr (lib.types.submodule {
+          options = {
+            contact = lib.mkOption { type = lib.types.str; default = "me@example.com"; };
+
+            # SMTP options
+            smtp = lib.mkOption {
+              type = lib.types.submodule {
+                options = {
+                  from_address = lib.mkOption { type = lib.types.str; };
+                  from_domain = lib.mkOption { type = lib.types.str; };
+                  host = lib.mkOption { type = lib.types.str; };
+                  port = lib.mkOption { type = lib.types.int; };
+                };
+              };
+            };
+          };
+        });
+      };
+
+      # Duplicati options
+      duplicati = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
+      # Authentik options
+      authentik = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
+      # Headscale options
+      headscale = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+
+            # OIDC options
+            oidc = lib.mkOption {
+              type = lib.types.submodule {
+                options = {
+                  issuer = lib.mkOption { type = lib.types.str; };
+                  client_id = lib.mkOption { type = lib.types.str; default = null; };
+                };
+              };
+            };
+          };
+        };
+      };
+
+      # Headplane options
+      headplane = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+
+            # OIDC options
+            oidc = lib.mkOption {
+              type = lib.types.submodule {
+                options = {
+                  issuer = lib.mkOption { type = lib.types.str; };
+                  client_id = lib.mkOption { type = lib.types.str; default = null; };
+                };
+              };
+            };
+          };
+        };
+      };
+
+      # Synapse options
+      synapse = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+            server_name = lib.mkOption { type = lib.types.str; };
+
+            # OIDC options
+            oidc = lib.mkOption {
+              type = lib.types.submodule {
+                options = {
+                  issuer = lib.mkOption { type = lib.types.str; };
+                };
+              };
+            };
+          };
+        };
+      };
+
+      # Vaultwarden options
+      vaultwarden = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
+      # Nextcloud options
+      nextcloud = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
+      # Onlyoffice options
+      onlyoffice = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
+      # Owncast options
+      owncast = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
+      # Linkstack options
+      linkstack = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+    };
+
+    # Default options with reference
+    config.my = {
+      duplicati.domain = lib.mkDefault "backup.${config.my.domain}";
+      authentik.domain = lib.mkDefault "auth.${config.my.domain}";
+      headscale.domain = lib.mkDefault "headscale.${config.my.domain}";
+      headplane.domain = lib.mkDefault config.my.headscale.domain;
+      synapse.domain = lib.mkDefault "chat.${config.my.domain}";
+      synapse.server_name = lib.mkDefault config.my.domain;
+      vaultwarden.domain = lib.mkDefault "vault.${config.my.domain}";
+      nextcloud.domain = lib.mkDefault "cloud.${config.my.domain}";
+      onlyoffice.domain = lib.mkDefault "office.${config.my.domain}";
+      owncast.domain = lib.mkDefault "live.${config.my.domain}";
+      linkstack.domain = lib.mkDefault "linkstack.${config.my.domain}";
+
+      synapse.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/matrix";
+      headscale.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headscale/";
+      headplane.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headplane/";
+    };
+  };
+}
