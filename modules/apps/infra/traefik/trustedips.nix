@@ -1,7 +1,7 @@
 {
   flake.modules.nixos.traefik = { lib, config, ... }: {
     # Crowdsec middleware
-    services.traefik.entrypoints = {
+    services.traefik.staticConfigOptions.entrypoints = {
       web.forwardedHeaders.trustedIPs = [
         "5.9.71.119"
         "5.9.98.45"
