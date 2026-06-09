@@ -12,6 +12,7 @@
         "synapse/oidc/client_secret" = { };
 
         # Synapse secrets
+        "synapse/secret/livekit_api_key" = { };
         "synapse/secret/registration_shared_secret" = { };
         "synapse/secret/macaroon_secret_key" = { };
         "synapse/secret/form_secret" = { };
@@ -45,6 +46,9 @@
                   display_name_template: "{{ user.name|capitalize }}"
         '';
       };
+      templates."synapse-livekit-secret.txt".content = ''
+        matrix: ${config.sops.placeholder."synapse/secret/livekit_api_key"}
+      '';
     };
 
     # Configuration
@@ -124,6 +128,22 @@
       };
     };
 
+    # MatrixRTC
+    services.livekit = {
+      enable = true;
+      openFirewall = true;
+      keyFile = config.sops.templates."synapse-livekit-secret.txt".path;
+      settings = {
+        room.auto_create = false;
+        rtc.use_external_ip = true;
+      };
+    };
+    services.lk-jwt-service = {
+      enable = true;
+      keyFile = config.sops.templates."synapse-livekit-secret.txt".path;
+      livekitUrl = "wss://${config.my.synapse.domain}/livekit/sfu";
+    };
+
     # NGINX Configuration
     services.nginx = {
       enable = true;
@@ -148,7 +168,12 @@
               return 200 '{
                  "m.homeserver": {
                       "base_url": "https://${config.my.synapse.domain}"
-                 }
+                 },
+                 "org.matrix.msc4143.rtc_foci": [
+                   {
+                     "type": "livekit", "livekit_service_url": "https://${config.my.synapse.domain}/livekit/jwt"
+                   }
+                 ]
               }';
             '';
           };
@@ -182,23 +207,47 @@
     # Traefik Proxy
     services.traefik.dynamicConfigOptions = {
       http = {
+        middlewares = {
+          strip-livekit-jwt.stripPrefix.prefixes = [ "/livekit/jwt" ];
+          strip-livekit-sfu.stripPrefix.prefixes = [ "/livekit/sfu" ];
+        };
+
         routers = {
+          synapse-nginx = {
+            service = "synapse-nginx";
+            entrypoints = "websecure";
+            rule = "Host(`${config.my.synapse.server_name}`)";
+            tls.certresolver = "letsencrypt";
+          };
           synapse-server = {
             service = "synapse-server";
             entrypoints = "websecure";
             rule = "Host(`${config.my.synapse.domain}`)";
             tls.certresolver = "letsencrypt";
           };
-          synapse-nginx = {
-            service = "synapse-nginx";
-              entrypoints = "websecure";
-              rule = "Host(`${config.my.synapse.server_name}`)";
-              tls.certresolver = "letsencrypt";
+          
+          synapse-livekit-jwt = {
+            service = "synapse-livekit-jwt";
+            entrypoints = "websecure";
+            rule = "Host(`${config.my.synapse.domain}`) && PathPrefix(`/livekit/jwt`)";
+            middlewares = [ "strip-livekit-jwt" ];
+            tls.certresolver = "letsencrypt";
+          };
+          synapse-livekit-sfu = {
+            service = "synapse-livekit-sfu";
+            entrypoints = "websecure";
+            rule = "Host(`${config.my.synapse.domain}`) && PathPrefix(`/livekit/sfu`)";
+            middlewares = [ "strip-livekit-sfu" ];
+            tls.certresolver = "letsencrypt";
           };
         };
 
-        services.synapse-server.loadbalancer.servers = [{ url = "http://localhost:8008"; }];
-        services.synapse-nginx.loadbalancer.servers = [{ url = "http://localhost:8888"; }];
+        services = {
+          synapse-nginx.loadbalancer.servers = [{ url = "http://localhost:8888"; }];
+          synapse-server.loadbalancer.servers = [{ url = "http://localhost:8008"; }];
+          synapse-livekit-jwt.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.lk-jwt-service.port}"; }];
+          synapse-livekit-sfu.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.livekit.settings.port}"; }];
+        };
       };
     };
   };
