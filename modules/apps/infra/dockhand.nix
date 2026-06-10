@@ -23,7 +23,7 @@
         "traefik.http.services.dockhand.loadbalancer.server.port" = "3000";
       };
       volumes = [
-        "linkstack-data:/app/data"
+        "dockhand-data:/app/data"
         "/var/run/docker.sock:/var/run/docker.sock"
       ];
       log-driver = "journald";
