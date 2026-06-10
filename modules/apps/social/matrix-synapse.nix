@@ -140,6 +140,7 @@
     };
     services.lk-jwt-service = {
       enable = true;
+      port = 8666;
       keyFile = config.sops.templates."synapse-livekit-secret.txt".path;
       livekitUrl = "wss://${config.my.synapse.domain}/livekit/sfu";
     };
@@ -225,7 +226,7 @@
             rule = "Host(`${config.my.synapse.domain}`)";
             tls.certresolver = "letsencrypt";
           };
-          
+
           synapse-livekit-jwt = {
             service = "synapse-livekit-jwt";
             entrypoints = "websecure";
