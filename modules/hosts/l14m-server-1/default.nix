@@ -48,8 +48,8 @@
         smtp = {
           from_address = "noreply";
           from_domain = "liamthexpl0rer.de";
-          host = "smtp.lettermint.co";
-          port = 587;
+          host = "mxf92c.netcup.net";
+          port = 465;
         };
       };
     };
