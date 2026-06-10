@@ -21,10 +21,10 @@
         "traefik.http.routers.dockhand.tls" = "true";
         "traefik.http.routers.dockhand.tls.certresolver" = "letsencrypt";
         "traefik.http.services.dockhand.loadbalancer.server.port" = "3000";
-        "traefik.http.services.dockhand.loadbalancer.server.scheme" = "https";
       };
       volumes = [
         "linkstack-data:/app/data"
+        "/var/run/docker.sock:/var/run/docker.sock"
       ];
       log-driver = "journald";
     };
