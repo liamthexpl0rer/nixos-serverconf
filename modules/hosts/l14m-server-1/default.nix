@@ -23,8 +23,6 @@
         headscale
         synapse
         #gitea-runner
-        linkstack
-        minecraft
 
         # --- NAK services ---
         nextcloud

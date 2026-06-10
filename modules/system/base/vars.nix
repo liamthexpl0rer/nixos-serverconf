@@ -144,15 +144,6 @@
           };
         };
       };
-
-      # Linkstack options
-      linkstack = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
     };
 
     # Default options with reference
@@ -168,7 +159,6 @@
       onlyoffice.domain = lib.mkDefault "office.${config.my.domain}";
       owncast.domain = lib.mkDefault "live.${config.my.domain}";
       dockhand.domain = lib.mkDefault "dockhand.${config.my.domain}";
-      linkstack.domain = lib.mkDefault "linkstack.${config.my.domain}";
 
       synapse.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/matrix";
       headscale.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headscale/";
