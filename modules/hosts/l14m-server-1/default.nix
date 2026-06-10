@@ -13,6 +13,7 @@
         # --- Core services ---
         vm-guest
         duplicati
+        dockhand
         crowdsec
         traefik
 
