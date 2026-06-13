@@ -90,6 +90,24 @@
       ensureDatabases = [ "nextcloud" ];
     };
 
+    # Ensure that everything is prepared before installing nextcloud
+    systemd.services =  {
+      nextcloud-setup = {
+        after = [
+          "postgresql.service"
+          "postgresql-setup.service"
+        ];
+        requires = [ "postgresql.service" ];
+        serviceConfig.ExecStartPre = [
+            "${pkgs.bash}/bin/bash -c 'until ${pkgs.postgresql}/bin/pg_isready -h /var/run/postgresql; do sleep 1; done'"
+        ];
+      };
+      nextcloud-cron = {
+        after = [ "nextcloud-setup.service" ];
+        requires = [ "nextcloud-setup.service" ];
+      };
+    };
+
     # NGINX Configuration
     services.nginx.virtualHosts."${config.services.nextcloud.hostName}".listen = [ { addr = "127.0.0.1"; port = 8889; } ];
 
