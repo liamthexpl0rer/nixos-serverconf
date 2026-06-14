@@ -15,6 +15,7 @@
     # Configuration
     services.nextcloud = {
       enable = true;
+      database.createLocally = true;
       package = pkgs.nextcloud33;
       hostName = config.my.nextcloud.domain;
 
@@ -79,32 +80,6 @@
       secrets = {
         mail_smtpname = "${config.sops.secrets."mail/smtp/username".path}";
         mail_smtppassword = "${config.sops.secrets."mail/smtp/password".path}";
-      };
-    };
-
-    # Postgres Configuration
-    services.postgresql = {
-      enable = true;
-
-      ensureUsers = [{ name = "nextcloud"; ensureDBOwnership = true; }];
-      ensureDatabases = [ "nextcloud" ];
-    };
-
-    # Ensure that everything is prepared before installing nextcloud
-    systemd.services =  {
-      nextcloud-setup = {
-        after = [
-          "postgresql.service"
-          "postgresql-setup.service"
-        ];
-        requires = [ "postgresql.service" ];
-        serviceConfig.ExecStartPre = [
-            "${pkgs.bash}/bin/bash -c 'until ${pkgs.postgresql}/bin/pg_isready -h /var/run/postgresql; do sleep 1; done'"
-        ];
-      };
-      nextcloud-cron = {
-        after = [ "nextcloud-setup.service" ];
-        requires = [ "nextcloud-setup.service" ];
       };
     };
 
