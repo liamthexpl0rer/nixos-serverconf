@@ -1,7 +1,6 @@
 keys:
   - &user_jlk age1ye8jld70ff6m8u6lk73n2tw82q556ad68mvu73srtgtuxl70kass5884nm
   - &server_netcup-1 age188kz644nvpwh40jp53ll8mca3rfxh96acyfmyqen0gqdepqaxumsqz3r2s
-  - &server_netcup-2 age1ghlfk6fy83ajd8fqurzftasxukjzxfyjc7eddkk4gwqrlvcdav0qa5hmzf
   - &server_virtual-1 age1azj2fgejntx4276v4jqak2hc084ntdgcacd87uguc7ccrsqqm9hsurshqj
 creation_rules:
   - path_regex: ./*
@@ -9,5 +8,4 @@ creation_rules:
       - age:
           - *user_jlk
           - *server_netcup-1
-          - *server_netcup-2
           - *server_virtual-1
