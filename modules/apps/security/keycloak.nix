@@ -2,7 +2,7 @@
   flake.modules.nixos.keycloak = { pkgs, config, ... }: {
     services.keycloak = {
       enable = true;
-      plugins = with pkgs; [
+      plugins = with pkgs.keycloak.plugins; [
         junixsocket-common
         junixsocket-native-common
       ];
