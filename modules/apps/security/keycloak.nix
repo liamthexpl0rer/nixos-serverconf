@@ -1,7 +1,11 @@
 {
-  flake.modules.nixos.keycloak = { config, ... }: {
+  flake.modules.nixos.keycloak = { pkgs, config, ... }: {
     services.keycloak = {
       enable = true;
+      plugins = with pkgs; [
+        junixsocket-common
+        junixsocket-native-common
+      ];
 
       settings = {
         hostname = config.my.keycloak.domain;
@@ -15,8 +19,17 @@
 
       database = {
         type = "postgresql";
-        createLocally = true;
+        createLocally = false;
+        host = "/var/run/postgresql";
       };
+    };
+
+    # Postgres Configuration
+    services.postgresql = {
+      enable = true;
+
+      ensureUsers = [{ name = "keycloak"; ensureDBOwnership = true; }];
+      ensureDatabases = [ "keycloak" ];
     };
 
     # Traefik Proxy
