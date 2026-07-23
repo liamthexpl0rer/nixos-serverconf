@@ -15,17 +15,8 @@
 
       database = {
         type = "postgresql";
-        createLocally = false;
-        host = "/var/run/postgresql";
+        createLocally = true;
       };
-    };
-
-    # Postgres Configuration
-    services.postgresql = {
-      enable = true;
-
-      ensureUsers = [{ name = "keycloak"; ensureDBOwnership = true; }];
-      ensureDatabases = [ "keycloak" ];
     };
 
     # Traefik Proxy
