@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.keycloak = {
+  flake.modules.nixos.keycloak = { config, ... }: {
     services.keycloak = {
       enable = true;
 
