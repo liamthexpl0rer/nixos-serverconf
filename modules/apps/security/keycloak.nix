@@ -10,7 +10,7 @@
       };
 
       database = {
-        type = postgresql;
+        type = "postgresql";
         createLocally = false;
         host = "/var/run/postgresql";
       };
