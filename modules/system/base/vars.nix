@@ -43,6 +43,15 @@
         };
       };
 
+      # Keycloak options
+      keycloak = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
       # Headscale options
       headscale = lib.mkOption {
         type = lib.types.submodule {
@@ -150,6 +159,7 @@
     config.my = {
       duplicati.domain = lib.mkDefault "backup.${config.my.domain}";
       authentik.domain = lib.mkDefault "auth.${config.my.domain}";
+      keycloak.domain = lib.mkDefault "auth2.${config.my.domain}";
       headscale.domain = lib.mkDefault "headscale.${config.my.domain}";
       headplane.domain = lib.mkDefault config.my.headscale.domain;
       synapse.domain = lib.mkDefault "chat.${config.my.domain}";

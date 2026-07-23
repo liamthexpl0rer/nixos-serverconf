@@ -19,6 +19,7 @@
 
         # --- Optional services ---
         authentik
+        keycloak
         vaultwarden
         headscale
         synapse
