@@ -4,9 +4,13 @@
       enable = true;
 
       settings = {
+        hostname = config.my.keycloak.domain;
+
+        http-host = "127.0.0.1";
         http-port = 7080;
         https-port = 7443;
-        hostname = config.my.keycloak.domain;
+        http-enabled = true;
+        proxy-headers = "xforwarded";
       };
 
       database = {
