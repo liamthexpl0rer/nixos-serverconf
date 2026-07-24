@@ -9,7 +9,6 @@
     sops = {
       secrets = {
         # SMTP mail
-        "mail/smtp/username" = { };
         "mail/smtp/password" = { };
 
         # Authentik
@@ -25,7 +24,7 @@
         AUTHENTIK_EMAIL__PASSWORD=${config.sops.placeholder."mail/smtp/password"}
         AUTHENTIK_EMAIL__PORT=${toString config.my.mail.smtp.port}
         AUTHENTIK_EMAIL__TIMEOUT=10
-        AUTHENTIK_EMAIL__USERNAME=${config.sops.placeholder."mail/smtp/username"}
+        AUTHENTIK_EMAIL__USERNAME=${config.my.mail.smtp.username}
         AUTHENTIK_EMAIL__USE_SSL=false
         AUTHENTIK_EMAIL__USE_TLS=true
         AUTHENTIK_DISABLE_STARTUP_ANALYTICS=true

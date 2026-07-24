@@ -3,8 +3,7 @@
     # SOPS secrets
     sops = {
       secrets = {
-        # SMTP mail configuration
-        "mail/smtp/username" = { };
+        # SMTP mail
         "mail/smtp/password" = { };
 
         # Nextcloud secrets
@@ -71,16 +70,14 @@
 
         # Mail settings
         mail_smtpauth = true;
+        mail_smtpname = config.my.mail.smtp.username;
         mail_smtphost = config.my.mail.smtp.host;
         mail_smtpport = config.my.mail.smtp.port;
         mail_from_address = config.my.mail.smtp.from_address;
         mail_domain = config.my.mail.smtp.from_domain;
       };
 
-      secrets = {
-        mail_smtpname = "${config.sops.secrets."mail/smtp/username".path}";
-        mail_smtppassword = "${config.sops.secrets."mail/smtp/password".path}";
-      };
+      secrets.mail_smtppassword = "${config.sops.secrets."mail/smtp/password".path}";
     };
 
     # NGINX Configuration

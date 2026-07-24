@@ -1,11 +1,19 @@
 {
   flake.modules.nixos.keycloak = { pkgs, config, ... }: {
+    # SOPS secrets
+    sops.secrets = {
+      # Keycloak secrets
+      "keycloak/adminpw" = { };
+    };
+
+    # Configuration
     services.keycloak = {
       enable = true;
       plugins = with pkgs.keycloak.plugins; [
         junixsocket-common
         junixsocket-native-common
       ];
+      initialAdminPassword = "REPLACE_ME";
 
       settings = {
         hostname = config.my.keycloak.domain;
@@ -21,6 +29,11 @@
         type = "postgresql";
         createLocally = false;
         host = "/var/run/postgresql";
+      };
+
+      runtime = {
+        enable = true;
+        bootstrapAdminPasswordFile = config.sops.secrets."keycloak/adminpw".path;
       };
     };
 

@@ -4,7 +4,6 @@
     sops = {
       secrets = {
         # SMTP mail
-        "mail/smtp/username" = { };
         "mail/smtp/password" = { };
 
         # Synapse OIDC
@@ -25,7 +24,6 @@
           form_secret: ${config.sops.placeholder."synapse/secret/form_secret"}
 
           email:
-            smtp_user: ${config.sops.placeholder."mail/smtp/username"}
             smtp_pass: ${config.sops.placeholder."mail/smtp/password"}
             notif_from: "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>"
 
@@ -109,6 +107,7 @@
 
         # E-Mail
         email = {
+          smtp_user = config.my.mail.smtp.username;
           smtp_host = config.my.mail.smtp.host;
           smtp_port = config.my.mail.smtp.port;
           require_transport_security = true;
