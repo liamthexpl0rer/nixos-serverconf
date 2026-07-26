@@ -26,6 +26,7 @@
           valid_redirect_uris = [ "https://${config.my.headscale.domain}/oidc/callback" ];
           web_origins = [ "https://${config.my.headscale.domain}" ];
           standard_flow_enabled = true;
+          pkce_code_challenge_method = "S256";
         };
         headplane = {
           realm = "nixos";
@@ -36,6 +37,7 @@
           valid_redirect_uris = [ "https://${config.my.headplane.domain}/admin/oidc/callback" ];
           web_origins = [ "https://${config.my.headplane.domain}" ];
           standard_flow_enabled = true;
+          pkce_code_challenge_method = "S256";
         };
       };
     };
@@ -47,6 +49,7 @@
 
       settings = {
         # File paths
+        api_key_path = config.sops.secrets."headscale/api_key".path;
         database.sqlite.path = "/var/lib/headscale/db.sqlite";
         derp.server.private_key_path = "/var/lib/headscale/derp_server_private.key";
         noise.private_key_path = "/var/lib/headscale/noise_private.key";
@@ -71,6 +74,7 @@
 
         # OIDC configuration
         oidc = {
+          pkce.enabled = true;
           issuer = "https://${config.my.keycloak.domain}/realms/nixos";
           client_id = config.services.keycloak.runtime.openid_clients.headscale.client_id;
           client_secret_path = config.sops.secrets."headscale/oidc/client_secret".path;
@@ -88,6 +92,7 @@
 
         # OIDC configuration
         oidc = {
+          use_pkce = true;
           issuer = "https://${config.my.keycloak.domain}/realms/nixos";
           client_id = config.services.keycloak.runtime.openid_clients.headplane.client_id;
           client_secret_path = config.sops.secrets."headplane/oidc/client_secret".path;
