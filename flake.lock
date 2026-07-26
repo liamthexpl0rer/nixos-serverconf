@@ -63,6 +63,26 @@
         "type": "github"
       }
     },
+    "declarative-runtime": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1783860373,
+        "narHash": "sha256-FIibojbLqYCZd7LuuCNHMmKks88NDmdsZ3s94TcnWk8=",
+        "owner": "applicative-systems",
+        "repo": "declarative-runtime",
+        "rev": "f8e665fc0df01174f8e10665aef0b15f943aacf8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "applicative-systems",
+        "repo": "declarative-runtime",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -318,6 +338,7 @@
     "root": {
       "inputs": {
         "authentik-nix": "authentik-nix",
+        "declarative-runtime": "declarative-runtime",
         "flake-parts": "flake-parts",
         "import-tree": "import-tree",
         "nixpkgs": "nixpkgs_2",
