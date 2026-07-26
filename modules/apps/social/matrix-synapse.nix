@@ -7,7 +7,6 @@
         "mail/smtp/password" = { };
 
         # Synapse OIDC
-        "synapse/oidc/client_id" = { };
         "synapse/oidc/client_secret" = { };
 
         # Synapse secrets
@@ -28,12 +27,14 @@
             notif_from: "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>"
 
           oidc_providers:
-            - idp_id: authentik
-              idp_name: Authentik
+            - idp_id: keycloak
+              idp_name: Keycloak
               discover: true
-              issuer: ${config.my.synapse.oidc.issuer}
-              client_id: ${config.sops.placeholder."synapse/oidc/client_id"}
+              pkce_method: "always"
+              issuer: https://${config.my.keycloak.domain}/realms/nixos
+              client_id: ${config.services.keycloak.runtime.openid_clients.matrix-synapse.client_id}
               client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
+              backchannel_logout_enabled: true
               scopes:
                 - openid
                 - profile
@@ -47,6 +48,24 @@
       templates."synapse-livekit-secret.txt".content = ''
         matrix: ${config.sops.placeholder."synapse/secret/livekit_api_key"}
       '';
+    };
+
+    # OIDC Client configuration
+    services.keycloak.runtime = {
+      enable = true;
+
+      openid_clients.matrix-synapse = {
+        realm = "nixos";
+        client_id = "matrix-synapse";
+        name = "Matrix SSO";
+        access_type = "CONFIDENTIAL";
+        client_secretFile = config.sops.secrets."synapse/oidc/client_secret".path;
+        valid_redirect_uris = [ "https://${config.my.synapse.domain}/_synapse/client/oidc/callback" ];
+        backchannel_logout_url = "https://${config.my.synapse.domain}/_synapse/client/oidc/backchannel_logout";
+        web_origins = [ "https://${config.my.synapse.domain}" ];
+        standard_flow_enabled = true;
+        pkce_code_challenge_method = "S256";
+      };
     };
 
     # Configuration
