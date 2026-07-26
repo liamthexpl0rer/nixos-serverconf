@@ -48,6 +48,8 @@
       port = 8111;
 
       settings = {
+        server_url = "https://${config.my.headscale.domain}";
+
         # File paths
         database.sqlite.path = "/var/lib/headscale/db.sqlite";
         derp.server.private_key_path = "/var/lib/headscale/derp_server_private.key";
