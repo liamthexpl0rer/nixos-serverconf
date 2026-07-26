@@ -49,7 +49,6 @@
 
       settings = {
         # File paths
-        api_key_path = config.sops.secrets."headscale/api_key".path;
         database.sqlite.path = "/var/lib/headscale/db.sqlite";
         derp.server.private_key_path = "/var/lib/headscale/derp_server_private.key";
         noise.private_key_path = "/var/lib/headscale/noise_private.key";
