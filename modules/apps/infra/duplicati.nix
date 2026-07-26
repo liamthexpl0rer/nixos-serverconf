@@ -37,7 +37,7 @@
           service = "duplicati";
           entrypoints = "websecure";
           rule = "Host(`${config.my.duplicati.domain}`)";
-          middlewares = [ "duplicati-oidc@file" ];
+          middlewares = [ "authentik@file" ];
           tls.certresolver = "letsencrypt";
         };
 

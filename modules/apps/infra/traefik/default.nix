@@ -47,9 +47,9 @@
             moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
             version = "v1.6.0";
           };
-          traefik-oidc-auth = {
-            moduleName = "github.com/sevensolutions/traefik-oidc-auth";
-            version = "v0.21.0";
+          geoblock = {
+            moduleName = "github.com/PascalMinder/geoblock";
+            version = "v0.2.5";
           };
         };
 
