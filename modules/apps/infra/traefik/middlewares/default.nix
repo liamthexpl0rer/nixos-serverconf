@@ -2,8 +2,8 @@
   flake.modules.nixos.traefik = { config, ... }: {
     # Default middleware
     services.traefik.dynamicConfigOptions = {
-      http.middlewares.default = {
-        chain.middlewares = [
+      http.middlewares = {
+        default.chain.middlewares = [
           "default-security-headers"
           "gzip"
         ];
