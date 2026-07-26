@@ -28,7 +28,6 @@
         junixsocket-common
         junixsocket-native-common
       ];
-      initialAdminPassword = "admin123!";
 
       settings = {
         hostname = config.my.keycloak.domain;
@@ -47,7 +46,6 @@
       };
 
       runtime = {
-        enable = true;
         bootstrapAdminPasswordFile = config.sops.secrets."keycloak/adminpw".path;
       };
     };

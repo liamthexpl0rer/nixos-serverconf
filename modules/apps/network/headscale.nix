@@ -2,25 +2,40 @@
   flake.modules.nixos.headscale = { config, ... }: {
     # SOPS secrets
     sops.secrets = {
-      "headscale/oidc/client_secret" = { owner = "headscale"; };
       "headscale/api_key" = { owner = "headscale"; };
-
       "headplane/cookie_secret" = { owner = "headscale"; };
-      "headplane/oidc/client_secret" = { owner = "headscale"; };
-    };
-
-    # Variables
-    my = {
-      headscale.oidc = {
-        client_id = "46JBwN2cs2K3KwtcNzUBfsw6FBhpVY68PmMvuu10";
-      };
-      headplane.oidc = {
-        client_id = "ANefj6QtO4yAZWJWt5DVphMqRKtB9MUTfHSVbQYR";
-      };
     };
 
     # Open required network ports
     networking.firewall.allowedTCPPorts = [ 3478 50443 ];
+
+    # OIDC Client configuration
+    services.keycloak.runtime = {
+      enable = true;
+
+      openid_clients = {
+        headscale = {
+          realm = "nixos";
+          client_id = "headscale";
+          name = "Headscale SSO";
+          access_type = "CONFIDENTIAL";
+          client_secretFile = "/etc/secrets/keycloak/headscale-secret";
+          valid_redirect_uris = [ "https://${config.my.headscale.domain}/oidc/callback" ];
+          web_origins = [ "http://localhost:${toString config.services.headscale.port}" ];
+          standard_flow_enabled = true;
+        };
+        headplane = {
+          realm = "nixos";
+          client_id = "headplane";
+          name = "Headplane SSO";
+          access_type = "CONFIDENTIAL";
+          client_secretFile = "/etc/secrets/keycloak/headplane-secret";
+          valid_redirect_uris = [ "https://${config.my.headplane.domain}/admin/oidc/callback" ];
+          web_origins = [ "http://localhost:${toString config.services.headplane.settings.server.port}" ];
+          standard_flow_enabled = true;
+        };
+      };
+    };
 
     # Headscale
     services.headscale = {
@@ -53,9 +68,9 @@
 
         # OIDC configuration
         oidc = {
-          issuer = config.my.headscale.oidc.issuer;
-          client_id = config.my.headscale.oidc.client_id;
-          client_secret_path = config.sops.secrets."headscale/oidc/client_secret".path;
+          issuer = "http://localhost:${toString config.services.keycloak.settings.http-port}/realms/nixos/";
+          client_id = config.services.keycloak.runtime.openid_clients.headscale.client_id;
+          client_secret_path = config.services.keycloak.runtime.openid_clients.headscale.client_secretFile;
         };
       };
     };
@@ -70,9 +85,9 @@
 
         # OIDC configuration
         oidc = {
-          issuer = config.my.headplane.oidc.issuer;
-          client_id = config.my.headplane.oidc.client_id;
-          client_secret_path = config.sops.secrets."headplane/oidc/client_secret".path;
+          issuer = "http://localhost:${toString config.services.keycloak.settings.http-port}/realms/nixos/";
+          client_id = config.services.keycloak.runtime.openid_clients.headplane.client_id;
+          client_secret_path = config.services.keycloak.runtime.openid_clients.headplane.client_secretFile;
           headscale_api_key_path = config.sops.secrets."headscale/api_key".path;
         };
       };
