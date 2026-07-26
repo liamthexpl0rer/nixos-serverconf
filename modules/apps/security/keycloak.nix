@@ -1,6 +1,5 @@
 {
   flake.modules.nixos.keycloak = { inputs, pkgs, config, ... }: {
-    imports = [ inputs.declarative-runtime.nixosModules.keycloak ];
 
     # SOPS secrets
     sops = {
@@ -10,13 +9,13 @@
       };
       templates."keycloak-bootstrap.env" = {
         content = ''
-          KC_BOOTSTRAP_ADMIN_USERNAME=admin
+          KC_BOOTSTRAP_ADMIN_USERNAME=l14m
           KC_BOOTSTRAP_ADMIN_PASSWORD=${config.sops.placeholder."keycloak/adminpw"}
         '';
       };
     };
 
-    # Adds the iniktal credentials to keycloak
+    # Adds the initial credentials to keycloak
     systemd.services.keycloak.serviceConfig.EnvironmentFile = [
       config.sops.templates."keycloak-bootstrap.env".path
     ];
@@ -28,7 +27,6 @@
         junixsocket-common
         junixsocket-native-common
       ];
-      initialAdminPassword = "admin123!";
 
       settings = {
         hostname = config.my.keycloak.domain;
@@ -44,11 +42,6 @@
         type = "postgresql";
         createLocally = false;
         host = "/var/run/postgresql";
-      };
-
-      runtime = {
-        enable = true;
-        bootstrapAdminPasswordFile = config.sops.secrets."keycloak/adminpw".path;
       };
     };
 
