@@ -1,10 +1,25 @@
 {
-  flake.modules.nixos.keycloak = { pkgs, config, ... }: {
+  flake.modules.nixos.keycloak = { inputs, pkgs, config, ... }: {
+    imports = [ inputs.declarative-runtime.nixosModules.keycloak ];
+
     # SOPS secrets
-    sops.secrets = {
-      # Keycloak secrets
-      "keycloak/adminpw" = { };
+    sops = {
+      secrets = {
+        # Keycloak secrets
+        "keycloak/adminpw" = { };
+      };
+      templates."keycloak-bootstrap.env" = {
+        content = ''
+          KC_BOOTSTRAP_ADMIN_USERNAME=admin
+          KC_BOOTSTRAP_ADMIN_PASSWORD=${config.sops.placeholder."keycloak/adminpw"}
+        '';
+      };
     };
+
+    # Adds the iniktal credentials to keycloak
+    systemd.services.keycloak.serviceConfig.EnvironmentFile = [
+      config.sops.templates."keycloak-bootstrap.env".path
+    ];
 
     # Configuration
     services.keycloak = {
@@ -13,7 +28,7 @@
         junixsocket-common
         junixsocket-native-common
       ];
-      initialAdminPassword = "REPLACE_ME";
+      initialAdminPassword = "admin123!";
 
       settings = {
         hostname = config.my.keycloak.domain;
