@@ -26,15 +26,6 @@
         });
       };
 
-      # Duplicati options
-      duplicati = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
-
       # Authentik options
       authentik = lib.mkOption {
         type = lib.types.submodule {
@@ -159,7 +150,6 @@
     # Default options with reference
     config.my = {
       mail.smtp.username = lib.mkDefault "${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}";
-      duplicati.domain = lib.mkDefault "backup.${config.my.domain}";
       authentik.domain = lib.mkDefault "auth.${config.my.domain}";
       keycloak.domain = lib.mkDefault "auth2.${config.my.domain}";
       headscale.domain = lib.mkDefault "headscale.${config.my.domain}";
