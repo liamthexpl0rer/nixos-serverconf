@@ -16,7 +16,7 @@
 
     services.crowdsec = {
       enable = true;
-      package = inputs.nixpkgs-crowdsec.legacyPackages.${pkgs.system}.crowdsec;
+      package = inputs.nixpkgs-crowdsec.legacyPackages.${pkgs.stdenv.hostPlatform.system}.crowdsec;
 
       hub.collections = [
         "crowdsecurity/linux"

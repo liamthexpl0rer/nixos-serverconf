@@ -9,7 +9,7 @@
       };
       templates."keycloak-bootstrap.env" = {
         content = ''
-          KC_BOOTSTRAP_ADMIN_USERNAME=l14m
+          KC_BOOTSTRAP_ADMIN_USERNAME=admin
           KC_BOOTSTRAP_ADMIN_PASSWORD=${config.sops.placeholder."keycloak/adminpw"}
         '';
       };
