@@ -14,10 +14,6 @@
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Should be removed in the future (replaced by keycloak)
-    authentik-nix.url = "github:nix-community/authentik-nix";
-    authentik-nix.inputs.flake-parts.follows = "flake-parts";
-
     # For managing keycloak with Nix
     declarative-runtime.url = "github:applicative-systems/declarative-runtime";
     declarative-runtime.inputs.nixpkgs.follows = "nixpkgs";

@@ -18,7 +18,6 @@
         traefik
 
         # --- Optional services ---
-        authentik
         keycloak
         vaultwarden
         headscale
