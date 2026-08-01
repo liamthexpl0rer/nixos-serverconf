@@ -22,6 +22,7 @@
         vaultwarden
         headscale
         synapse
+        murmur
         #gitea-runner
 
         # --- NAK services ---
