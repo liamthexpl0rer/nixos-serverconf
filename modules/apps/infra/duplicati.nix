@@ -1,28 +1,13 @@
 {
-  flake.modules.nixos.duplicati = { config, hostConfig, ... }: {
+  flake.modules.nixos.duplicati = { config, ... }: {
     # SOPS secrets
     sops = {
       secrets = {
         "duplicati/secret" = { };
-
-        # SMTP mail
-        "mail/smtp/password" = { };
       };
-      templates = {
-        "duplicati.env".content = ''
-          SETTINGS_ENCRYPTION_KEY=${config.sops.placeholder."duplicati/secret"}
-        '';
-        "duplicati-params.txt".content = ''
-          --send-mail-url=smtps://${config.my.mail.smtp.host}:${toString config.my.mail.smtp.port}/
-          --send-mail-subject=Duplicati %PARSEDRESULT%, %OPERATIONNAME% report for %backup-name%
-          --send-mail-to=${config.my.mail.contact}
-          --send-mail-username=${config.my.mail.smtp.username}
-          --send-mail-password=${config.sops.placeholder."mail/smtp/password"}
-          --send-mail-from=Duplicati on ${hostConfig.name} <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>
-          --send-mail-any-operation=true
-          --send-mail-level=All
-        '';
-      };
+      templates."duplicati.env".content = ''
+        SETTINGS_ENCRYPTION_KEY=${config.sops.placeholder."duplicati/secret"}
+      '';
     };
 
     # ACLs for accessing files
@@ -39,7 +24,9 @@
     # Configuration
     services.duplicati = {
       enable = true;
-      parametersFile = config.sops.templates."duplicati-params.txt".path;
+      parameters = ''
+        --webservice-allowedhostnames=*
+      '';
     };
   };
 }
