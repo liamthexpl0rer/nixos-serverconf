@@ -34,6 +34,7 @@
         SMTP_USERNAME = config.my.mail.smtp.username;
         SMTP_HOST = config.my.mail.smtp.host;
         SMTP_PORT = config.my.mail.smtp.port;
+        SMTP_SECURITY = if config.my.mail.smtp.port == 465 then "force_tls" else "starttls";
       };
     };
 
