@@ -55,6 +55,28 @@
       };
     };
 
+    # Network configuration
+    networking = {
+      interfaces.ens3 = {
+        ipv6.addresses = [{
+          address = "2a03:4000:2:c1d::10";
+          prefixLength = 64;
+        }];
+        ipv4.addresses = [{
+          address = "46.38.237.119";
+          prefixLength = 21;
+        }];
+      };
+      defaultGateway = {
+        address = "46.38.232.1";
+        interface = "ens3";
+      };
+      defaultGateway6 = {
+        address = "fe80::1";
+        interface = "ens3";
+      };
+    };
+
     # This value determines the NixOS release from which the default
     # settings for stateful data, like file locations and database versions
     # on your system were taken. It‘s perfectly fine and recommended to leave
