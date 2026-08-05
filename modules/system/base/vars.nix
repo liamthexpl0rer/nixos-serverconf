@@ -26,15 +26,6 @@
         });
       };
 
-      # Authentik options
-      authentik = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
-
       # Keycloak options
       keycloak = lib.mkOption {
         type = lib.types.submodule {
@@ -101,6 +92,15 @@
         };
       };
 
+      # Forgejo options
+      forgejo = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
       # Vaultwarden options
       vaultwarden = lib.mkOption {
         type = lib.types.submodule {
@@ -150,12 +150,12 @@
     # Default options with reference
     config.my = {
       mail.smtp.username = lib.mkDefault "${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}";
-      authentik.domain = lib.mkDefault "auth.${config.my.domain}";
       keycloak.domain = lib.mkDefault "auth2.${config.my.domain}";
       headscale.domain = lib.mkDefault "headscale.${config.my.domain}";
       headplane.domain = lib.mkDefault config.my.headscale.domain;
       synapse.domain = lib.mkDefault "chat.${config.my.domain}";
       synapse.server_name = lib.mkDefault config.my.domain;
+      forgejo.domain = lib.mkDefault "git.${config.my.domain}";
       vaultwarden.domain = lib.mkDefault "vault.${config.my.domain}";
       nextcloud.domain = lib.mkDefault "cloud.${config.my.domain}";
       onlyoffice.domain = lib.mkDefault "office.${config.my.domain}";
