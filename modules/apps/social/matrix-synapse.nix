@@ -236,13 +236,11 @@
             service = "synapse-nginx";
             entrypoints = "websecure";
             rule = "Host(`${config.my.synapse.server_name}`)";
-            tls.certresolver = "letsencrypt";
           };
           synapse-server = {
             service = "synapse-server";
             entrypoints = "websecure";
             rule = "Host(`${config.my.synapse.domain}`)";
-            tls.certresolver = "letsencrypt";
           };
 
           synapse-livekit-jwt = {
@@ -250,14 +248,12 @@
             entrypoints = "websecure";
             rule = "Host(`${config.my.synapse.domain}`) && PathPrefix(`/livekit/jwt`)";
             middlewares = [ "strip-livekit-jwt" ];
-            tls.certresolver = "letsencrypt";
           };
           synapse-livekit-sfu = {
             service = "synapse-livekit-sfu";
             entrypoints = "websecure";
             rule = "Host(`${config.my.synapse.domain}`) && PathPrefix(`/livekit/sfu`)";
             middlewares = [ "strip-livekit-sfu" ];
-            tls.certresolver = "letsencrypt";
           };
         };
 

@@ -19,7 +19,7 @@
         "traefik.http.routers.dockhand.entrypoints" = "websecure";
         "traefik.http.routers.dockhand.rule" = "Host(`${config.my.dockhand.domain}`)";
         "traefik.http.routers.dockhand.tls" = "true";
-        "traefik.http.routers.dockhand.tls.certresolver" = "letsencrypt";
+        "traefik.http.routers.dockhand.tls.certresolver" = "actalis";
         "traefik.http.services.dockhand.loadbalancer.server.port" = "3000";
       };
       volumes = [

@@ -19,7 +19,6 @@
           service = "owncast";
           entrypoints = "websecure";
           rule = "Host(`${config.my.owncast.domain}`)";
-          tls.certresolver = "letsencrypt";
         };
 
         # Owncast service

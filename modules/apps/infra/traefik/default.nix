@@ -1,5 +1,17 @@
 {
   flake.modules.nixos.traefik = { lib, config, ... }: {
+    # SOPS secrets
+    sops = {
+      secrets = {
+        "traefik/acme-actalis/kid" = { };
+        "traefik/acme-actalis/hmac" = { };
+      };
+      templates."traefik-secrets.env".content = ''
+        ACME_ACTALIS_KID=${config.sops.placeholder."traefik/acme-actalis/kid"}
+        ACME_ACTALIS_HMAC=${config.sops.placeholder."traefik/acme-actalis/hmac"}
+      '';
+    };
+
     # Open required network ports
     networking.firewall.allowedTCPPorts = [ 80 443 ];
 
@@ -69,7 +81,7 @@
             address = ":443";
             asDefault = true;
             http = {
-              tls.certResolver = "letsencrypt";
+              tls.certResolver = "actalis";
               middlewares = [ "crowdsec@file" "default@file" ];
             };
           };
@@ -87,13 +99,26 @@
         };
 
         # Certificate resolvers
-        certificatesResolvers.letsencrypt.acme = {
-          email = config.my.mail.contact;
-          storage = "${config.services.traefik.dataDir}/acme.json";
-          caServer = "https://acme-v02.api.letsencrypt.org/directory";
-          httpchallenge.entrypoint = "web";
+        certificatesResolvers = {
+          letsencrypt.acme = {
+            email = config.my.mail.contact;
+            storage = "${config.services.traefik.dataDir}/acme.json";
+            caServer = "https://acme-v02.api.letsencrypt.org/directory";
+            httpchallenge.entrypoint = "web";
+          };
+          actalis.acme = {
+            email = config.my.mail.contact;
+            storage = "${config.services.traefik.dataDir}/acme-actalis.json";
+            caServer = "https://acme-api.actalis.com/acme/directory";
+            httpchallenge.entrypoint = "web";
+            eab = {
+              kid = "\${ACME_ACTALIS_KID}";
+              hmacEncoded = "\${ACME_ACTALIS_HMAC}";
+            };
+          };
         };
       };
+      environmentFiles = [ config.sops.templates."traefik-secrets.env".path ];
     };
   };
 }

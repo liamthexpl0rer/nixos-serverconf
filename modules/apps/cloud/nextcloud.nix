@@ -91,7 +91,6 @@
             service = "nextcloud";
             entrypoints = "websecure";
             rule = "Host(`${config.my.nextcloud.domain}`)";
-            tls.certresolver = "letsencrypt";
           };
         };
 

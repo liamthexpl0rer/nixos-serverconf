@@ -43,7 +43,6 @@
           service = "forgejo";
           entrypoints = "websecure";
           rule = "Host(`${config.my.forgejo.domain}`)";
-          tls.certresolver = "letsencrypt";
         };
         services.forgejo.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.forgejo.settings.server.HTTP_PORT}"; }];
       };

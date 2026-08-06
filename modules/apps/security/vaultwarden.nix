@@ -54,7 +54,6 @@
           service = "vaultwarden";
           entrypoints = [ "websecure" ];
           rule = "Host(`${config.my.vaultwarden.domain}`)";
-          tls.certresolver = "letsencrypt";
         };
 
         # Vaultwarden service

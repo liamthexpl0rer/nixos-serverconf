@@ -66,7 +66,6 @@
           service = "keycloak";
           entrypoints = "websecure";
           rule = "Host(`${config.my.keycloak.domain}`)";
-          tls.certresolver = "letsencrypt";
         };
 
         # Keycloak service

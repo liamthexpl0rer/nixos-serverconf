@@ -110,13 +110,11 @@
             service = "headscale";
             entrypoints = [ "websecure" ];
             rule = "Host(`${config.my.headscale.domain}`)";
-            tls.certresolver = "letsencrypt";
           };
           headplane = {
             service = "headplane";
             entrypoints = "websecure";
             rule = "Host(`${config.my.headplane.domain}`) && PathPrefix(`/admin`)";
-            tls.certresolver = "letsencrypt";
           };
         };
 
