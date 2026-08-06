@@ -29,8 +29,8 @@
         inherit user_oidc contacts groupfolders;
 
         attendance = pkgs.fetchNextcloudApp {
-          url = "https://github.com/luflow/attendance/releases/download/v1.45.1/attendance.tar.gz";
-          sha256 = "19ss0mkdyh97awm8wfzhqsbax5sp9wflhsz02qh098g4jvvsnzc8";
+          url = "https://github.com/luflow/attendance/releases/download/v1.39.1/attendance.tar.gz";
+          sha256 = "dAVjb9OaYbpQraLX9y47AcOJUL3efeLBnKlbPAYrJn0=";
           license = "agpl3Only";
         };
       };
