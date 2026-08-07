@@ -152,7 +152,7 @@
       mail.smtp.username = lib.mkDefault "${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}";
       keycloak.domain = lib.mkDefault "auth2.${config.my.domain}";
       headscale.domain = lib.mkDefault "headscale.${config.my.domain}";
-      headplane.domain = lib.mkDefault config.my.headscale.domain;
+      headplane.domain = lib.mkDefault "headplane.${config.my.domain}";
       synapse.domain = lib.mkDefault "chat.${config.my.domain}";
       synapse.server_name = lib.mkDefault config.my.domain;
       forgejo.domain = lib.mkDefault "git.${config.my.domain}";
