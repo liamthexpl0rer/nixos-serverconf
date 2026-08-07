@@ -78,6 +78,7 @@
                 scheme = "https";
               };
             };
+            forwardedHeaders.trustedIPs = ["$BUNNY_TRUSTED_IPS" ];
           };
           websecure = {
             address = ":443";
@@ -86,6 +87,7 @@
               tls.certResolver = "actalis";
               middlewares = [ "crowdsec@file" "default@file" ];
             };
+            forwardedHeaders.trustedIPs = ["$BUNNY_TRUSTED_IPS" ];
           };
           websecure-8443 = {
             address = ":8443";
@@ -93,6 +95,7 @@
               tls.certResolver = "actalis";
               middlewares = [ "crowdsec@file" "default@file" ];
             };
+            forwardedHeaders.trustedIPs = ["$BUNNY_TRUSTED_IPS" ];
           };
         };
         serversTransport = {
@@ -127,7 +130,10 @@
           };
         };
       };
-      environmentFiles = [ config.sops.templates."traefik-secrets.env".path ];
+      environmentFiles = [
+        config.sops.templates."traefik-secrets.env".path
+        "/var/lib/bunny-ips/traefik.env"
+      ];
     };
   };
 }
