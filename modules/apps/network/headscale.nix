@@ -23,8 +23,8 @@
           name = "Headscale SSO";
           access_type = "CONFIDENTIAL";
           client_secretFile = config.sops.secrets."headscale/oidc/client_secret".path;
-          valid_redirect_uris = [ "https://${config.my.headscale.domain}/oidc/callback" ];
-          web_origins = [ "https://${config.my.headscale.domain}" ];
+          valid_redirect_uris = [ "https://${config.my.headscale.domain}:8443/oidc/callback" ];
+          web_origins = [ "https://${config.my.headscale.domain}:8443" ];
           standard_flow_enabled = true;
           pkce_code_challenge_method = "S256";
         };
@@ -48,7 +48,7 @@
       port = 8111;
 
       settings = {
-        server_url = "https://${config.my.headscale.domain}";
+        server_url = "https://${config.my.headscale.domain}:8443";
 
         # File paths
         database.sqlite.path = "/var/lib/headscale/db.sqlite";
@@ -108,7 +108,7 @@
         routers = {
           headscale = {
             service = "headscale";
-            entrypoints = [ "websecure" ];
+            entrypoints = [ "websecure-8443" ];
             rule = "Host(`${config.my.headscale.domain}`)";
           };
           headplane = {

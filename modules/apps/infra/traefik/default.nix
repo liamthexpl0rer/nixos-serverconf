@@ -15,7 +15,7 @@
     };
 
     # Open required network ports
-    networking.firewall.allowedTCPPorts = [ 80 443 ];
+    networking.firewall.allowedTCPPorts = [ 80 443 8443 ];
 
     # Create folder and file permissions
     systemd = {
@@ -82,6 +82,13 @@
           websecure = {
             address = ":443";
             asDefault = true;
+            http = {
+              tls.certResolver = "actalis";
+              middlewares = [ "crowdsec@file" "default@file" ];
+            };
+          };
+          websecure-8443 = {
+            address = ":8443";
             http = {
               tls.certResolver = "actalis";
               middlewares = [ "crowdsec@file" "default@file" ];
