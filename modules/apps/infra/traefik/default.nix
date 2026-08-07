@@ -3,10 +3,12 @@
     # SOPS secrets
     sops = {
       secrets = {
+        "traefik/dns/bunny-key" = { };
         "traefik/acme-actalis/kid" = { };
         "traefik/acme-actalis/hmac" = { };
       };
       templates."traefik-secrets.env".content = ''
+        BUNNY_API_KEY=${config.sops.placeholder."traefik/dns/bunny-key"}
         ACME_ACTALIS_KID=${config.sops.placeholder."traefik/acme-actalis/kid"}
         ACME_ACTALIS_HMAC=${config.sops.placeholder."traefik/acme-actalis/hmac"}
       '';
@@ -104,13 +106,13 @@
             email = config.my.mail.contact;
             storage = "${config.services.traefik.dataDir}/acme.json";
             caServer = "https://acme-v02.api.letsencrypt.org/directory";
-            httpchallenge.entrypoint = "web";
+            dnschallenge.provider = "bunny";
           };
           actalis.acme = {
             email = config.my.mail.contact;
             storage = "${config.services.traefik.dataDir}/acme-actalis.json";
             caServer = "https://acme-api.actalis.com/acme/directory";
-            httpchallenge.entrypoint = "web";
+            dnschallenge.provider = "bunny";
             eab = {
               kid = "\${ACME_ACTALIS_KID}";
               hmacEncoded = "\${ACME_ACTALIS_HMAC}";
