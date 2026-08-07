@@ -18,6 +18,7 @@
         traefik
 
         # --- Optional services ---
+        firewall-bunny
         keycloak
         vaultwarden
         headscale
