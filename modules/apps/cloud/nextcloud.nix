@@ -8,7 +8,61 @@
 
         # Nextcloud secrets
         "nextcloud/adminpass" = { owner = "nextcloud"; };
+        "nextcloud/oidc/client_secret" = { };
+        "nextcloud/oidc/client_secret_digest" = { };
       };
+      templates."nextcloud-oidc-client.yaml" = {
+        owner = config.services.authelia.instances.main.user;
+        content = ''
+          identity_providers:
+            oidc:
+              clients:
+                - client_id: 'nextcloud'
+                  client_name: 'Nextcloud'
+                  client_secret: '${config.sops.placeholder."nextcloud/oidc/client_secret_digest"}'
+                  public: false
+                  authorization_policy: 'one_factor'
+                  require_pkce: true
+                  pkce_challenge_method: 'S256'
+                  backchannel_logout_uri: 'https://${config.my.nextcloud.domain}/apps/user_oidc/backchannel-logout/Authelia'
+                  backchannel_logout_session_required: true
+                  redirect_uris:
+                    - 'https://${config.my.nextcloud.domain}/apps/user_oidc/code'
+                  scopes: ['openid', 'profile', 'email', 'groups']
+        '';
+      };
+    };
+
+    # OIDC configuration
+    services.authelia.instances.main = {
+      settingsFiles = [ config.sops.templates."nextcloud-oidc-client.yaml".path ];
+      settings.access_control.rules = [{
+        domain = [ "${config.my.nextcloud.domain}" ];
+        policy = "one_factor";
+        subject = [ "group:nak" ];
+      }];
+    };
+    systemd.services.nextcloud-oidc = {
+      after = [ "nextcloud-setup.service" ];
+      wantedBy = [ "multi-user.target" ];
+      path = [ config.services.nextcloud.occ ];
+      serviceConfig = {
+        Type = "oneshot";
+        User = "nextcloud";
+        LoadCredential = [
+          "oidc_secret:${config.sops.secrets."nextcloud/oidc/client_secret".path}"
+          "mail_smtppassword:${config.sops.secrets."mail/smtp/password".path}"
+        ];
+      };
+      script = ''
+        SECRET=$(cat "$CREDENTIALS_DIRECTORY/oidc_secret")
+        nextcloud-occ user_oidc:provider Authelia \
+          --clientid="nextcloud" \
+          --clientsecret="$SECRET" \
+          --discoveryuri="https://${config.my.authelia.domain}/.well-known/openid-configuration" \
+          --scope="openid email profile groups" \
+          --unique-uid=0
+      '';
     };
 
     # Configuration
@@ -25,15 +79,8 @@
       };
 
       # Nextcloud Apps
-      extraApps = with config.services.nextcloud.package.packages.apps; {
-        inherit user_oidc contacts groupfolders;
-
-        attendance = pkgs.fetchNextcloudApp {
-          url = "https://github.com/luflow/attendance/releases/download/v1.39.1/attendance.tar.gz";
-          sha256 = "dAVjb9OaYbpQraLX9y47AcOJUL3efeLBnKlbPAYrJn0=";
-          license = "agpl3Only";
-        };
-      };
+      appstoreEnable = true;
+      extraApps = with config.services.nextcloud.package.packages.apps; { inherit user_oidc contacts groupfolders; };
 
       # Configuration
       config = {
