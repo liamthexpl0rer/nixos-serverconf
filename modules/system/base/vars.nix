@@ -26,6 +26,15 @@
         });
       };
 
+      # Authelia options
+      authelia = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
       # Keycloak options
       keycloak = lib.mkOption {
         type = lib.types.submodule {
@@ -150,6 +159,7 @@
     # Default options with reference
     config.my = {
       mail.smtp.username = lib.mkDefault "${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}";
+      authelia.domain = lib.mkDefault "auth.${config.my.domain}";
       keycloak.domain = lib.mkDefault "auth2.${config.my.domain}";
       headscale.domain = lib.mkDefault "headscale.${config.my.domain}";
       headplane.domain = lib.mkDefault "headplane.${config.my.domain}";

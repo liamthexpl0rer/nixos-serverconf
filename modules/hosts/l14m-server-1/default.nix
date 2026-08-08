@@ -19,6 +19,7 @@
 
         # --- Optional services ---
         firewall-bunny
+        authelia
         keycloak
         vaultwarden
         headscale
