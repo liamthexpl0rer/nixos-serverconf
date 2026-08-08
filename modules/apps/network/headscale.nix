@@ -1,12 +1,34 @@
 {
   flake.modules.nixos.headscale = { config, ... }: {
     # SOPS secrets
-    sops.secrets = {
-      "headscale/oidc/client_secret" = { owner = "headscale"; };
-      "headscale/api_key" = { owner = "headscale"; };
+    sops = {
+      secrets = {
+        "headscale/oidc/client_secret" = { owner = "headscale"; };
+        "headscale/api_key" = { owner = "headscale"; };
 
-      "headplane/cookie_secret" = { owner = "headscale"; };
-      "headplane/oidc/client_secret" = { owner = "headscale"; };
+        "headplane/cookie_secret" = { owner = "headscale"; };
+        "headplane/oidc/client_secret" = { owner = "headscale"; };
+        "headplane/oidc/client_secret_digest" = { };
+      };
+      templates."headplane-oidc-client.yaml" = {
+        owner = config.services.authelia.instances.main.user;
+        content = ''
+          identity_providers:
+            oidc:
+              clients:
+                - client_id: 'headplane'
+                  client_name: 'Headplane'
+                  client_secret: '${config.sops.placeholder."headplane/oidc/client_secret_digest"}'
+                  public: false
+                  authorization_policy: 'one_factor'
+                  require_pkce: true
+                  pkce_challenge_method: 'S256'
+                  token_endpoint_auth_method: 'client_secret_post'
+                  redirect_uris:
+                    - 'https://${config.my.headplane.domain}/admin/oidc/callback'
+                  scopes: ['openid', 'profile', 'email', 'groups']
+        '';
+      };
     };
 
     # Open required network ports
@@ -15,7 +37,6 @@
     # OIDC Client configuration
     services.keycloak.runtime = {
       enable = true;
-
       openid_clients = {
         headscale = {
           realm = "nixos";
@@ -40,6 +61,10 @@
           pkce_code_challenge_method = "S256";
         };
       };
+    };
+    services.authelia.instances.main = {
+      enable = true;
+      settingsFiles = [ config.sops.templates."headplane-oidc-client.yaml".path ];
     };
 
     # Headscale
@@ -94,8 +119,8 @@
         # OIDC configuration
         oidc = {
           use_pkce = true;
-          issuer = "https://${config.my.keycloak.domain}/realms/nixos";
-          client_id = config.services.keycloak.runtime.openid_clients.headplane.client_id;
+          issuer = "https://${config.my.authelia.domain}";
+          client_id = "headplane";
           client_secret_path = config.sops.secrets."headplane/oidc/client_secret".path;
           headscale_api_key_path = config.sops.secrets."headscale/api_key".path;
         };
