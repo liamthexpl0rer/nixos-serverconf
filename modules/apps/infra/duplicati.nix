@@ -28,5 +28,22 @@
         --webservice-allowedhostnames=*
       '';
     };
+
+    # Traefik Proxy
+    services.traefik.dynamicConfigOptions = {
+      http = {
+        # Duplicati router
+        routers.duplicati = {
+          service = "duplicati";
+          entrypoints = "websecure";
+          rule = "Host(`${config.my.duplicati.domain}`)";
+          middlewares = [ "authelia@file" ];
+          tls.certresolver = "letsencrypt";
+        };
+
+        # Duplicati service
+        services.duplicati.loadbalancer.servers = [{ url = "http://localhost:8200"; }];
+      };
+    };
   };
 }
