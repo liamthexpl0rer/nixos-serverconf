@@ -27,7 +27,7 @@
                     client_name: 'Matrix'
                     client_secret: '${config.sops.placeholder."synapse/oidc/client_secret_digest"}'
                     public: false
-                    authorization_policy: 'two_factor'
+                    authorization_policy: 'admin_only'
                     require_pkce: true
                     pkce_challenge_method: 'S256'
                     backchannel_logout_uri: 'https://${config.my.synapse.domain}/_synapse/client/oidc/backchannel_logout'

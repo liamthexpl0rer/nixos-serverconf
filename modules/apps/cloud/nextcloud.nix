@@ -16,12 +16,20 @@
         content = ''
           identity_providers:
             oidc:
+              authorization_policies:
+                nak_only:
+                  default_policy: 'deny'
+                  rules:
+                    - policy: 'two_factor'
+                      subject: ['group:admins']
+                    - policy: 'one_factor'
+                      subject: ['group:nak']
               clients:
                 - client_id: 'nextcloud'
                   client_name: 'Nextcloud'
                   client_secret: '${config.sops.placeholder."nextcloud/oidc/client_secret_digest"}'
                   public: false
-                  authorization_policy: 'one_factor'
+                  authorization_policy: 'nak_only'
                   require_pkce: true
                   pkce_challenge_method: 'S256'
                   backchannel_logout_uri: 'https://${config.my.nextcloud.domain}/apps/user_oidc/backchannel-logout/Authelia'
@@ -35,12 +43,8 @@
 
     # OIDC configuration
     services.authelia.instances.main = {
+      enable = true;
       settingsFiles = [ config.sops.templates."nextcloud-oidc-client.yaml".path ];
-      settings.access_control.rules = [{
-        domain = [ "${config.my.nextcloud.domain}" ];
-        policy = "one_factor";
-        subject = [ "group:nak" ];
-      }];
     };
     systemd.services.nextcloud-oidc = {
       after = [ "nextcloud-setup.service" ];

@@ -129,6 +129,16 @@
             username = config.my.mail.smtp.username;
           };
         };
+
+        identity_providers.oidc.authorization_policies = {
+          admin_only = {
+            default_policy = "deny";
+            rules = [{
+              policy = "two_factor";
+              subject = [ "group:admins" ];
+            }];
+          };
+        };
       };
     };
 

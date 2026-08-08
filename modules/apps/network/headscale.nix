@@ -21,7 +21,7 @@
                   client_name: 'Headscale'
                   client_secret: '${config.sops.placeholder."headscale/oidc/client_secret_digest"}'
                   public: false
-                  authorization_policy: 'two_factor'
+                  authorization_policy: 'admin_only'
                   require_pkce: true
                   pkce_challenge_method: 'S256'
                   redirect_uris:
@@ -32,7 +32,7 @@
                   client_name: 'Headplane'
                   client_secret: '${config.sops.placeholder."headplane/oidc/client_secret_digest"}'
                   public: false
-                  authorization_policy: 'two_factor'
+                  authorization_policy: 'admin_only'
                   require_pkce: true
                   pkce_challenge_method: 'S256'
                   redirect_uris:
