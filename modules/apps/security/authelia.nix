@@ -100,7 +100,7 @@
           ];
           rules = [
             {
-              domain = [ "*.${config.my.authelia.domain}" ];
+              domain = [ "*.${config.my.domain}" ];
               policy = "two_factor";
               subject = [ "group:admins" ];
             }
