@@ -14,10 +14,6 @@
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
 
-    # For managing keycloak with Nix
-    declarative-runtime.url = "github:applicative-systems/declarative-runtime";
-    declarative-runtime.inputs.nixpkgs.follows = "nixpkgs";
-
     # CrowdSec refactored module (nixpkgs PR #535319) — remove once merged
     nixpkgs-crowdsec.url = "github:TornaxO7/nixpkgs/saltsprint";
   };
