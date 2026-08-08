@@ -28,6 +28,7 @@
                 - client_id: 'nextcloud'
                   client_name: 'Nextcloud'
                   client_secret: '${config.sops.placeholder."nextcloud/oidc/client_secret_digest"}'
+                  token_endpoint_auth_method: 'client_secret_post'
                   public: false
                   authorization_policy: 'nak_only'
                   require_pkce: true
