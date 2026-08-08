@@ -1,50 +1,39 @@
 {
   flake.modules.nixos.nextcloud = { config, pkgs, ... }: {
     # SOPS secrets
-    sops = {
-      secrets = {
-        # SMTP mail
-        "mail/smtp/password" = { };
+    sops.secrets = {
+      # SMTP mail
+      "mail/smtp/password" = { };
 
-        # Nextcloud secrets
-        "nextcloud/adminpass" = { owner = "nextcloud"; };
-        "nextcloud/oidc/client_secret" = { };
-        "nextcloud/oidc/client_secret_digest" = { };
-      };
-      templates."nextcloud-oidc-client.yaml" = {
-        owner = config.services.authelia.instances.main.user;
-        content = ''
-          identity_providers:
-            oidc:
-              authorization_policies:
-                nak_only:
-                  default_policy: 'deny'
-                  rules:
-                    - policy: 'two_factor'
-                      subject: ['group:admins']
-                    - policy: 'one_factor'
-                      subject: ['group:nak']
-              clients:
-                - client_id: 'nextcloud'
-                  client_name: 'Nextcloud'
-                  client_secret: '${config.sops.placeholder."nextcloud/oidc/client_secret_digest"}'
-                  token_endpoint_auth_method: 'client_secret_post'
-                  public: false
-                  authorization_policy: 'nak_only'
-                  require_pkce: true
-                  pkce_challenge_method: 'S256'
-                  redirect_uris:
-                    - 'https://${config.my.nextcloud.domain}/apps/user_oidc/code'
-                  scopes: ['openid', 'profile', 'email', 'groups']
-        '';
-      };
+      # Nextcloud secrets
+      "nextcloud/adminpass" = { owner = "nextcloud"; };
+      "nextcloud/oidc/client_secret" = { };
+      "nextcloud/oidc/client_secret_digest" = { };
     };
 
     # OIDC configuration
     services.authelia.instances.main = {
       enable = true;
-      settingsFiles = [ config.sops.templates."nextcloud-oidc-client.yaml".path ];
+      settings.identity_providers.oidc.authorization_policies.nak_only = {
+        default_policy = "deny";
+        rules = [
+          { policy = "two_factor"; subject = [ "group:admins" ]; }
+          { policy = "one_factor"; subject = [ "group:nak" ]; }
+        ];
+      };
     };
+    my.authelia.oidcClients = [{
+      client_id = "nextcloud";
+      client_name = "Nextcloud";
+      client_secret = config.sops.placeholder."nextcloud/oidc/client_secret_digest";
+      token_endpoint_auth_method = "client_secret_post";
+      public = false;
+      authorization_policy = "nak_only";
+      require_pkce = true;
+      pkce_challenge_method = "S256";
+      redirect_uris = [ "https://${config.my.nextcloud.domain}/apps/user_oidc/code" ];
+      scopes = [ "openid" "profile" "email" "groups" ];
+    }];
     systemd.services.nextcloud-oidc = {
       after = [ "nextcloud-setup.service" ];
       wantedBy = [ "multi-user.target" ];

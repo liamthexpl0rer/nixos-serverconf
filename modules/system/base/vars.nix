@@ -40,6 +40,10 @@
         type = lib.types.submodule {
           options = {
             domain = lib.mkOption { type = lib.types.str; };
+            oidcClients = lib.mkOption {
+              type = lib.types.listOf (lib.types.attrsOf lib.types.anything);
+              default = [ ];
+            };
           };
         };
       };

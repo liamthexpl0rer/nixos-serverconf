@@ -1,55 +1,45 @@
 {
   flake.modules.nixos.headscale = { config, ... }: {
     # SOPS secrets
-    sops = {
-      secrets = {
-        "headscale/oidc/client_secret" = { owner = "headscale"; };
-        "headscale/oidc/client_secret_digest" = { };
-        "headscale/api_key" = { owner = "headscale"; };
+    sops.secrets = {
+      "headscale/oidc/client_secret" = { owner = "headscale"; };
+      "headscale/oidc/client_secret_digest" = { };
+      "headscale/api_key" = { owner = "headscale"; };
 
-        "headplane/cookie_secret" = { owner = "headscale"; };
-        "headplane/oidc/client_secret" = { owner = "headscale"; };
-        "headplane/oidc/client_secret_digest" = { };
-      };
-      templates."headplane-oidc-client.yaml" = {
-        owner = config.services.authelia.instances.main.user;
-        content = ''
-          identity_providers:
-            oidc:
-              clients:
-                - client_id: 'headscale'
-                  client_name: 'Headscale'
-                  client_secret: '${config.sops.placeholder."headscale/oidc/client_secret_digest"}'
-                  public: false
-                  authorization_policy: 'admin_only'
-                  require_pkce: true
-                  pkce_challenge_method: 'S256'
-                  redirect_uris:
-                    - 'https://${config.my.headscale.domain}:8443/oidc/callback'
-                  scopes: ['openid', 'profile', 'email', 'groups']
-
-                - client_id: 'headplane'
-                  client_name: 'Headplane'
-                  client_secret: '${config.sops.placeholder."headplane/oidc/client_secret_digest"}'
-                  public: false
-                  authorization_policy: 'admin_only'
-                  require_pkce: true
-                  pkce_challenge_method: 'S256'
-                  redirect_uris:
-                    - 'https://${config.my.headplane.domain}/admin/oidc/callback'
-                  scopes: ['openid', 'profile', 'email', 'groups']
-        '';
-      };
+      "headplane/cookie_secret" = { owner = "headscale"; };
+      "headplane/oidc/client_secret" = { owner = "headscale"; };
+      "headplane/oidc/client_secret_digest" = { };
     };
 
     # Open required network ports
     networking.firewall.allowedTCPPorts = [ 3478 50443 ];
 
     # OIDC Configuration
-    services.authelia.instances.main = {
-      enable = true;
-      settingsFiles = [ config.sops.templates."headplane-oidc-client.yaml".path ];
-    };
+    services.authelia.instances.main.enable = true;
+    my.authelia.oidcClients = [
+      {
+        client_id = "headscale";
+        client_name = "Headscale";
+        client_secret = config.sops.placeholder."headscale/oidc/client_secret_digest";
+        public = false;
+        authorization_policy = "admin_only";
+        require_pkce = true;
+        pkce_challenge_method = "S256";
+        redirect_uris = [ "https://${config.my.headscale.domain}:8443/oidc/callback" ];
+        scopes = [ "openid" "profile" "email" ];
+      }
+      {
+        client_id = "headplane";
+        client_name = "Headplane";
+        client_secret = config.sops.placeholder."headplane/oidc/client_secret_digest";
+        public = false;
+        authorization_policy = "admin_only";
+        require_pkce = true;
+        pkce_challenge_method = "S256";
+        redirect_uris = [ "https://${config.my.headplane.domain}/admin/oidc/callback" ];
+        scopes = [ "openid" "profile" "email" ];
+      }
+    ];
 
     # Headscale
     services.headscale = {

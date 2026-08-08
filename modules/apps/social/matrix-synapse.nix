@@ -17,24 +17,6 @@
         "synapse/secret/form_secret" = { };
       };
       templates = {
-        "synapse-oidc-client.yaml" = {
-          owner = config.services.authelia.instances.main.user;
-          content = ''
-            identity_providers:
-              oidc:
-                clients:
-                  - client_id: 'matrix-synapse'
-                    client_name: 'Matrix'
-                    client_secret: '${config.sops.placeholder."synapse/oidc/client_secret_digest"}'
-                    public: false
-                    authorization_policy: 'admin_only'
-                    require_pkce: true
-                    pkce_challenge_method: 'S256'
-                    redirect_uris:
-                      - 'https://${config.my.synapse.domain}/_synapse/client/oidc/callback'
-                    scopes: ['openid', 'profile', 'email', 'groups']
-          '';
-        };
         "synapse-secrets.yaml" = {
           owner = "matrix-synapse";
           content = ''
@@ -47,8 +29,8 @@
               notif_from: "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>"
 
             oidc_providers:
-              - idp_id: keycloak
-                idp_name: Keycloak
+              - idp_id: authelia
+                idp_name: Authelia
                 discover: true
                 pkce_method: "always"
                 issuer: https://${config.my.authelia.domain}
@@ -71,10 +53,18 @@
     };
 
     # OIDC Configuration
-    services.authelia.instances.main = {
-      enable = true;
-      settingsFiles = [ config.sops.templates."synapse-oidc-client.yaml".path ];
-    };
+    services.authelia.instances.main.enable = true;
+    my.authelia.oidcClients = [{
+      client_id = "matrix-synapse";
+      client_name = "Matrix";
+      client_secret = config.sops.placeholder."synapse/oidc/client_secret_digest";
+      public = false;
+      authorization_policy = "admin_only";
+      require_pkce = true;
+      pkce_challenge_method = "S256";
+      redirect_uris = [ "https://${config.my.synapse.domain}/_synapse/client/oidc/callback" ];
+      scopes = [ "openid" "profile" "email" ];
+    }];
 
     # Configuration
     services.matrix-synapse = {

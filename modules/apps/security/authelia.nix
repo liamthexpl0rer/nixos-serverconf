@@ -1,21 +1,38 @@
 {
-  flake.modules.nixos.authelia = { config, ... }: {
+  flake.modules.nixos.authelia = { config, lib, ... }:
+    let
+      autheliaUser = config.services.authelia.instances.main.user;
+      secretOpts = {
+        owner = autheliaUser;
+        mode = "0400";
+        restartUnits = [ "authelia-main.service" ];
+      };
+    in {
     # SOPS secrets
-    sops.secrets = {
-      "authelia/jwt_secret" = { owner = config.services.authelia.instances.main.user; };
-      "authelia/storage_encryption_key" = { owner = config.services.authelia.instances.main.user; };
-      "authelia/session_secret" = { owner = config.services.authelia.instances.main.user; };
-      "authelia/oidc_hmac_secret" = { owner = config.services.authelia.instances.main.user; };
-      "authelia/oidc_jwks_key" = { owner = config.services.authelia.instances.main.user; };
+    sops = {
+      secrets = {
+        "authelia/jwt_secret" = secretOpts;
+        "authelia/storage_encryption_key" = secretOpts;
+        "authelia/session_secret" = secretOpts;
+        "authelia/oidc_hmac_secret" = secretOpts;
+        "authelia/oidc_jwks_key" = secretOpts;
 
-      "authelia/smtp/password" = {
-        key = "mail/smtp/password";
-        owner = config.services.authelia.instances.main.user;
+        "authelia/smtp/password" = {
+          key = "mail/smtp/password";
+          owner = autheliaUser;
+        };
+      };
+      templates."authelia-oidc-clients.yaml" = {
+        owner = autheliaUser;
+        restartUnits = [ "authelia-main.service" ];
+        content = builtins.toJSON { identity_providers.oidc.clients = config.my.authelia.oidcClients; };
       };
     };
 
     # Authelia Configuration
     services.authelia.instances.main = {
+      settingsFiles = [ config.sops.templates."authelia-oidc-clients.yaml".path ];
+
       # Secrets
       secrets = {
         jwtSecretFile = config.sops.secrets."authelia/jwt_secret".path;
@@ -52,7 +69,7 @@
           };
         };
 
-        identity_validation.reset_password.jwt_lifespan = "5 minutes";
+        identity_validation.reset_password.jwt_lifespan = "15 minutes";
 
         # First factor
         authentication_backend = {
@@ -116,7 +133,7 @@
         storage.postgres = {
           address = "/var/run/postgresql";
           database = "authelia-main";
-          username = config.services.authelia.instances.main.user;
+          username = autheliaUser;
         };
 
         notifier = {
@@ -147,13 +164,13 @@
       unixSocket = "/run/redis-authelia/redis.sock";
       unixSocketPerm = 660;
     };
-    users.users.${config.services.authelia.instances.main.user}.extraGroups = [ "redis-authelia" ];
+    users.users.${autheliaUser}.extraGroups = [ "redis-authelia" ];
 
     # Postgres Configuration
     services.postgresql = {
       enable = true;
-      ensureUsers = [{ name = "authelia-main"; ensureDBOwnership = true; }];
-      ensureDatabases = [ "authelia-main" ];
+      ensureUsers = [{ name = autheliaUser; ensureDBOwnership = true; }];
+      ensureDatabases = [ autheliaUser ];
     };
 
     # Traefik Proxy
