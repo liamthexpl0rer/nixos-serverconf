@@ -1,5 +1,24 @@
 {
   flake.modules.nixos.dockhand = { pkgs, config, lib, ... }: {
+    # SOPS secrets
+    sops.secrets = {
+      "dockhand/oidc/client_secret_digest" = { };
+    };
+
+    # OIDC Configuration
+    my.authelia.oidcClients = [{
+      client_id = "dockhand";
+      client_name = "Dockhand";
+      client_secret = config.sops.placeholder."dockhand/oidc/client_secret_digest";
+      token_endpoint_auth_method = "client_secret_post";
+      public = false;
+      authorization_policy = "admin_only";
+      require_pkce = true;
+      pkce_challenge_method = "S256";
+      redirect_uris = [ "https://${config.my.dockhand.domain}/api/auth/oidc/callback" ];
+      scopes = [ "openid" "profile" "email" ];
+    }];
+
     # Runtime
     virtualisation.docker = {
       enable = true;
