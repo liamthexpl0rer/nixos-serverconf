@@ -32,8 +32,6 @@
                   authorization_policy: 'nak_only'
                   require_pkce: true
                   pkce_challenge_method: 'S256'
-                  backchannel_logout_uri: 'https://${config.my.nextcloud.domain}/apps/user_oidc/backchannel-logout/Authelia'
-                  backchannel_logout_session_required: true
                   redirect_uris:
                     - 'https://${config.my.nextcloud.domain}/apps/user_oidc/code'
                   scopes: ['openid', 'profile', 'email', 'groups']

@@ -30,8 +30,6 @@
                     authorization_policy: 'admin_only'
                     require_pkce: true
                     pkce_challenge_method: 'S256'
-                    backchannel_logout_uri: 'https://${config.my.synapse.domain}/_synapse/client/oidc/backchannel_logout'
-                    backchannel_logout_session_required: true
                     redirect_uris:
                       - 'https://${config.my.synapse.domain}/_synapse/client/oidc/callback'
                     scopes: ['openid', 'profile', 'email', 'groups']
@@ -56,7 +54,6 @@
                 issuer: https://${config.my.authelia.domain}
                 client_id: matrix-synapse
                 client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
-                backchannel_logout_enabled: true
                 scopes:
                   - openid
                   - profile
