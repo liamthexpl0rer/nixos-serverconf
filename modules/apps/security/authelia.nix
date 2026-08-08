@@ -104,6 +104,11 @@
               policy = "two_factor";
               subject = [ "group:admins" ];
             }
+            {
+              domain = [ "*.l14mx.de" ];
+              policy = "two_factor";
+              subject = [ "group:admins" ];
+            }
           ];
         };
 

@@ -8,6 +8,7 @@
 
         # Synapse OIDC
         "synapse/oidc/client_secret" = { };
+        "synapse/oidc/client_secret_digest" = { };
 
         # Synapse secrets
         "synapse/secret/livekit_api_key" = { };
@@ -15,57 +16,67 @@
         "synapse/secret/macaroon_secret_key" = { };
         "synapse/secret/form_secret" = { };
       };
-      templates."synapse-secrets.yaml" = {
-        owner = "matrix-synapse";
-        content = ''
-          registration_shared_secret: ${config.sops.placeholder."synapse/secret/registration_shared_secret"}
-          macaroon_secret_key: ${config.sops.placeholder."synapse/secret/macaroon_secret_key"}
-          form_secret: ${config.sops.placeholder."synapse/secret/form_secret"}
+      templates = {
+        "synapse-oidc-client.yaml" = {
+          owner = config.services.authelia.instances.main.user;
+          content = ''
+            identity_providers:
+              oidc:
+                clients:
+                  - client_id: 'matrix-synapse'
+                    client_name: 'Matrix'
+                    client_secret: '${config.sops.placeholder."synapse/oidc/client_secret_digest"}'
+                    public: false
+                    authorization_policy: 'two_factor'
+                    require_pkce: true
+                    pkce_challenge_method: 'S256'
+                    backchannel_logout_uri: 'https://${config.my.synapse.domain}/_synapse/client/oidc/backchannel_logout'
+                    backchannel_logout_session_required: true
+                    redirect_uris:
+                      - 'https://${config.my.synapse.domain}/_synapse/client/oidc/callback'
+                    scopes: ['openid', 'profile', 'email', 'groups']
+          '';
+        };
+        "synapse-secrets.yaml" = {
+          owner = "matrix-synapse";
+          content = ''
+            registration_shared_secret: ${config.sops.placeholder."synapse/secret/registration_shared_secret"}
+            macaroon_secret_key: ${config.sops.placeholder."synapse/secret/macaroon_secret_key"}
+            form_secret: ${config.sops.placeholder."synapse/secret/form_secret"}
 
-          email:
-            smtp_pass: ${config.sops.placeholder."mail/smtp/password"}
-            notif_from: "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>"
+            email:
+              smtp_pass: ${config.sops.placeholder."mail/smtp/password"}
+              notif_from: "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>"
 
-          oidc_providers:
-            - idp_id: keycloak
-              idp_name: Keycloak
-              discover: true
-              pkce_method: "always"
-              issuer: https://${config.my.keycloak.domain}/realms/nixos
-              client_id: ${config.services.keycloak.runtime.openid_clients.matrix-synapse.client_id}
-              client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
-              backchannel_logout_enabled: true
-              scopes:
-                - openid
-                - profile
-                - email
-              user_mapping_provider:
-                config:
-                  localpart_template: "{{ user.preferred_username }}"
-                  display_name_template: "{{ user.name|capitalize }}"
+            oidc_providers:
+              - idp_id: keycloak
+                idp_name: Keycloak
+                discover: true
+                pkce_method: "always"
+                issuer: https://${config.my.authelia.domain}
+                client_id: matrix-synapse
+                client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
+                backchannel_logout_enabled: true
+                scopes:
+                  - openid
+                  - profile
+                  - email
+                user_mapping_provider:
+                  config:
+                    localpart_template: "{{ user.preferred_username }}"
+                    display_name_template: "{{ user.name|capitalize }}"
+          '';
+        };
+        "synapse-livekit-secret.txt".content = ''
+          matrix: ${config.sops.placeholder."synapse/secret/livekit_api_key"}
         '';
       };
-      templates."synapse-livekit-secret.txt".content = ''
-        matrix: ${config.sops.placeholder."synapse/secret/livekit_api_key"}
-      '';
     };
 
-    # OIDC Client configuration
-    services.keycloak.runtime = {
+    # OIDC Configuration
+    services.authelia.instances.main = {
       enable = true;
-
-      openid_clients.matrix-synapse = {
-        realm = "nixos";
-        client_id = "matrix-synapse";
-        name = "Matrix SSO";
-        access_type = "CONFIDENTIAL";
-        client_secretFile = config.sops.secrets."synapse/oidc/client_secret".path;
-        valid_redirect_uris = [ "https://${config.my.synapse.domain}/_synapse/client/oidc/callback" ];
-        backchannel_logout_url = "https://${config.my.synapse.domain}/_synapse/client/oidc/backchannel_logout";
-        web_origins = [ "https://${config.my.synapse.domain}" ];
-        standard_flow_enabled = true;
-        pkce_code_challenge_method = "S256";
-      };
+      settingsFiles = [ config.sops.templates."synapse-oidc-client.yaml".path ];
     };
 
     # Configuration
