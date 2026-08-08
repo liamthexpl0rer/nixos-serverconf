@@ -73,9 +73,7 @@
           disable = false;
           display_name = "Authelia";
           enable_passkey_login = true;
-          attestation_conveyance_preference = "direct";
-          filtering.prohibit_backup_eligibility = true;
-          metadata.enabled = true;
+          attestation_conveyance_preference = "indirect";
           timeout = "60s";
         };
 
