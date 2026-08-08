@@ -8,7 +8,7 @@
         wants = [ "network-online.target" ];
         before = [ "traefik.service" ];
         wantedBy = [ "multi-user.target" ];
-        path = [ pkgs.curl ];
+        path = [ pkgs.curl pkgs.diffutils ];
         serviceConfig = {
           Type = "oneshot";
           Restart = "on-failure";
@@ -28,7 +28,7 @@
 
           if ! cmp -s "$tmp" /var/lib/bunny-ips/traefik.env; then
             install -Dm600 "$tmp" /var/lib/bunny-ips/traefik.env
-            systemctl try-restart traefik.service
+            systemctl --no-block try-restart traefik.service
           fi
           rm -f "$tmp"
         '';
