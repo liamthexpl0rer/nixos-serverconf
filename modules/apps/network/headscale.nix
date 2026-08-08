@@ -23,7 +23,6 @@
                   authorization_policy: 'one_factor'
                   require_pkce: true
                   pkce_challenge_method: 'S256'
-                  token_endpoint_auth_method: 'client_secret_post'
                   redirect_uris:
                     - 'https://${config.my.headplane.domain}/admin/oidc/callback'
                   scopes: ['openid', 'profile', 'email', 'groups']
