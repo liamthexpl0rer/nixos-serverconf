@@ -4,6 +4,7 @@
     sops = {
       secrets = {
         "headscale/oidc/client_secret" = { owner = "headscale"; };
+        "headscale/oidc/client_secret_digest" = { };
         "headscale/api_key" = { owner = "headscale"; };
 
         "headplane/cookie_secret" = { owner = "headscale"; };
@@ -16,11 +17,22 @@
           identity_providers:
             oidc:
               clients:
+                - client_id: 'headscale'
+                  client_name: 'Headscale'
+                  client_secret: '${config.sops.placeholder."headscale/oidc/client_secret_digest"}'
+                  public: false
+                  authorization_policy: 'two_factor'
+                  require_pkce: true
+                  pkce_challenge_method: 'S256'
+                  redirect_uris:
+                    - 'https://${config.my.headscale.domain}:8443/oidc/callback'
+                  scopes: ['openid', 'profile', 'email', 'groups']
+
                 - client_id: 'headplane'
                   client_name: 'Headplane'
                   client_secret: '${config.sops.placeholder."headplane/oidc/client_secret_digest"}'
                   public: false
-                  authorization_policy: 'one_factor'
+                  authorization_policy: 'two_factor'
                   require_pkce: true
                   pkce_challenge_method: 'S256'
                   redirect_uris:
@@ -33,34 +45,7 @@
     # Open required network ports
     networking.firewall.allowedTCPPorts = [ 3478 50443 ];
 
-    # OIDC Client configuration
-    services.keycloak.runtime = {
-      enable = true;
-      openid_clients = {
-        headscale = {
-          realm = "nixos";
-          client_id = "headscale";
-          name = "Headscale SSO";
-          access_type = "CONFIDENTIAL";
-          client_secretFile = config.sops.secrets."headscale/oidc/client_secret".path;
-          valid_redirect_uris = [ "https://${config.my.headscale.domain}:8443/oidc/callback" ];
-          web_origins = [ "https://${config.my.headscale.domain}:8443" ];
-          standard_flow_enabled = true;
-          pkce_code_challenge_method = "S256";
-        };
-        headplane = {
-          realm = "nixos";
-          client_id = "headplane";
-          name = "Headplane SSO";
-          access_type = "CONFIDENTIAL";
-          client_secretFile = config.sops.secrets."headplane/oidc/client_secret".path;
-          valid_redirect_uris = [ "https://${config.my.headplane.domain}/admin/oidc/callback" ];
-          web_origins = [ "https://${config.my.headplane.domain}" ];
-          standard_flow_enabled = true;
-          pkce_code_challenge_method = "S256";
-        };
-      };
-    };
+    # OIDC Configuration
     services.authelia.instances.main = {
       enable = true;
       settingsFiles = [ config.sops.templates."headplane-oidc-client.yaml".path ];
@@ -100,8 +85,8 @@
         # OIDC configuration
         oidc = {
           pkce.enabled = true;
-          issuer = "https://${config.my.keycloak.domain}/realms/nixos";
-          client_id = config.services.keycloak.runtime.openid_clients.headscale.client_id;
+          issuer = "https://${config.my.authelia.domain}";
+          client_id = "headscale";
           client_secret_path = config.sops.secrets."headscale/oidc/client_secret".path;
         };
       };
