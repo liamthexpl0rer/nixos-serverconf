@@ -114,11 +114,12 @@
         };
       };
 
-      # Forgejo options
-      forgejo = lib.mkOption {
+      # Radicle options
+      radicle.domains = lib.mkOption {
         type = lib.types.submodule {
           options = {
-            domain = lib.mkOption { type = lib.types.str; };
+            web = lib.mkOption { type = lib.types.str; };
+            p2p = lib.mkOption { type = lib.types.str; };
           };
         };
       };
@@ -177,8 +178,14 @@
       keycloak.domain = lib.mkDefault "auth2.${config.my.domain}";
       headscale.domain = lib.mkDefault "headscale.${config.my.domain}";
       headplane.domain = lib.mkDefault "headplane.${config.my.domain}";
-      synapse.domain = lib.mkDefault "chat.${config.my.domain}";
-      synapse.server_name = lib.mkDefault config.my.domain;
+      synapse = {
+        domain = lib.mkDefault "chat.${config.my.domain}";
+        server_name = lib.mkDefault config.my.domain;
+      };
+      radicle.domains = {
+        web = lib.mkDefault "rad.${config.my.domain}";
+        p2p = lib.mkDefault "rad-p2p.${config.my.domain}";
+      };
       forgejo.domain = lib.mkDefault "git.${config.my.domain}";
       vaultwarden.domain = lib.mkDefault "vault.${config.my.domain}";
       nextcloud.domain = lib.mkDefault "cloud.${config.my.domain}";
