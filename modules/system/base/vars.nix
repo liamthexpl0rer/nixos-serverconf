@@ -186,7 +186,6 @@
         web = lib.mkDefault "rad.${config.my.domain}";
         p2p = lib.mkDefault "rad-p2p.${config.my.domain}";
       };
-      forgejo.domain = lib.mkDefault "git.${config.my.domain}";
       vaultwarden.domain = lib.mkDefault "vault.${config.my.domain}";
       nextcloud.domain = lib.mkDefault "cloud.${config.my.domain}";
       onlyoffice.domain = lib.mkDefault "office.${config.my.domain}";
