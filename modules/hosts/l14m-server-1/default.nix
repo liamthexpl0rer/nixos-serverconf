@@ -5,8 +5,6 @@
       # Include the results of the hardware scan.
       ./_hardware-configuration.nix
     ] ++ (with config.flake.modules.nixos; [
-        base
-
         # --- Users ---
         l14m
 
@@ -58,6 +56,15 @@
 
     # Network configuration
     networking = {
+      # DNS Servers
+      nameservers = [
+        "46.38.225.230"
+        "46.38.252.230"
+        "2a03:4000:0:1::e1e6"
+        "2a03:4000:8000::fce6"
+      ];
+
+      # Static IPs
       interfaces.ens3 = {
         ipv6.addresses = [{
           address = "2a03:4000:2:c1d::10";
@@ -68,6 +75,8 @@
           prefixLength = 21;
         }];
       };
+
+      # Default Gateways
       defaultGateway = {
         address = "46.38.232.1";
         interface = "ens3";

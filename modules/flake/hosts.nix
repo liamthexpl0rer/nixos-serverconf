@@ -19,7 +19,7 @@ in
         name = lib.removePrefix prefix name;
         value = inputs.nixpkgs.lib.nixosSystem {
           inherit specialArgs;
-          modules = [ module ];
+          modules = [ config.flake.modules.nixos.base module ];
         };
       }
     ))

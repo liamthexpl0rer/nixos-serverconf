@@ -5,8 +5,6 @@
       # Include the results of the hardware scan.
       ./_hardware-configuration.nix
     ] ++ (with config.flake.modules.nixos; [
-        base
-
         # --- Users ---
         l14m
 
@@ -15,6 +13,9 @@
         crowdsec
         owncast
     ]);
+
+    # Enable DHCP possibilities
+    networking.networkmanager.enable = true;
 
     # This value determines the NixOS release from which the default
     # settings for stateful data, like file locations and database versions

@@ -8,7 +8,7 @@
     services.traefik.dynamicConfigOptions = lib.mkIf config.services.crowdsec.enable {
       http.middlewares.crowdsec.plugin.crowdsec-bouncer = {
         enabled = true;
-        crowdsecLapiHost = "localhost:8080";
+        crowdsecLapiHost = config.services.crowdsec.settings.config.api.server.listen_uri;
         crowdsecLapiKeyFile = config.sops.secrets."crowdsec/bouncer-key-traefik".path;
       };
     };
