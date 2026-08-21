@@ -4,29 +4,30 @@
     imports = [
       # Include the results of the hardware scan.
       ./_hardware-configuration.nix
-    ] ++ (with config.flake.modules.nixos; [
-        # --- Users ---
-        l14m
+    ]
+    ++ (with config.flake.modules.nixos; [
+      # --- Users ---
+      l14m
 
-        # --- Core services ---
-        vm-guest
-        duplicati
-        dockhand
-        crowdsec
-        traefik
+      # --- Core services ---
+      vm-guest
+      duplicati
+      dockhand
+      crowdsec
+      traefik
 
-        # --- Optional services ---
-        firewall-bunny
-        authelia
-        vaultwarden
-        headscale
-        synapse
-        murmur
-        #gitea-runner
+      # --- Optional services ---
+      firewall-bunny
+      authelia
+      vaultwarden
+      headscale
+      synapse
+      murmur
+      #gitea-runner
 
-        # --- NAK services ---
-        nextcloud
-        owncast
+      # --- NAK services ---
+      nextcloud
+      owncast
     ]);
 
     # Service configuration
@@ -38,7 +39,6 @@
       nextcloud.domain = "nak-cloud.l14mx.de";
       onlyoffice.domain = "nak-office.l14mx.de";
       owncast.domain = "nak-live.l14mx.de";
-
 
       # Global mail variables
       mail = {
@@ -66,14 +66,18 @@
 
       # Static IPs
       interfaces.ens3 = {
-        ipv6.addresses = [{
-          address = "2a03:4000:2:c1d::10";
-          prefixLength = 64;
-        }];
-        ipv4.addresses = [{
-          address = "46.38.237.119";
-          prefixLength = 21;
-        }];
+        ipv6.addresses = [
+          {
+            address = "2a03:4000:2:c1d::10";
+            prefixLength = 64;
+          }
+        ];
+        ipv4.addresses = [
+          {
+            address = "46.38.237.119";
+            prefixLength = 21;
+          }
+        ];
       };
 
       # Default Gateways

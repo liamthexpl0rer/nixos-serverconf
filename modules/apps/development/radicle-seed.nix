@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.radicle-seed = { config, pkgs,  ... }: {
+  flake.modules.nixos.radicle-seed = { config, pkgs, ... }: {
     # SOPS secrets
     sops.secrets = {
       "radicle/privatekey" = { };
@@ -18,7 +18,9 @@
 
       settings.node = {
         alias = config.my.radicle.domains.p2p;
-        externalAddresses = [ "${config.my.radicle.domains.p2p}:${toString config.services.radicle.node.listenPort}" ];
+        externalAddresses = [
+          "${config.my.radicle.domains.p2p}:${toString config.services.radicle.node.listenPort}"
+        ];
         seedingPolicy = {
           default = "block";
         };
@@ -35,7 +37,12 @@
     services.nginx = {
       enable = true;
       virtualHosts.radicle-explorer = {
-        listen = [ { addr = "127.0.0.1"; port = 8081; } ];
+        listen = [
+          {
+            addr = "127.0.0.1";
+            port = 8081;
+          }
+        ];
         root = "${pkgs.radicle-explorer}";
         locations."/".tryFiles = "$uri $uri/ /index.html";
       };
@@ -57,8 +64,10 @@
       };
 
       services = {
-        radicle-api.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.radicle.httpd.listenPort}"; }];
-        radicle-explorer.loadbalancer.servers = [{ url = "http://localhost:8081"; }];
+        radicle-api.loadbalancer.servers = [
+          { url = "http://localhost:${toString config.services.radicle.httpd.listenPort}"; }
+        ];
+        radicle-explorer.loadbalancer.servers = [ { url = "http://localhost:8081"; } ];
       };
     };
   };

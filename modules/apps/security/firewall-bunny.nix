@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.firewall-bunny = { config, pkgs, ...}: {
+  flake.modules.nixos.firewall-bunny = { config, pkgs, ... }: {
     # Enable nftables
     networking.nftables.enable = true;
 
@@ -9,7 +9,10 @@
         description = "Update Bunny CDN firewall allowlist";
         after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
-        path = [ pkgs.nftables pkgs.curl ];
+        path = [
+          pkgs.nftables
+          pkgs.curl
+        ];
         serviceConfig = {
           Type = "oneshot";
           Restart = "on-failure";

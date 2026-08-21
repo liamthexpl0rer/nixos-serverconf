@@ -15,7 +15,11 @@
     };
 
     # Open required network ports
-    networking.firewall.allowedTCPPorts = [ 80 443 8443 ];
+    networking.firewall.allowedTCPPorts = [
+      80
+      443
+      8443
+    ];
 
     # Create folder and file permissions
     systemd = {
@@ -25,7 +29,7 @@
           chmod 600 ${config.services.traefik.dataDir}/acme.json
         '';
         serviceConfig = {
-          ExecStartPre = lib.mkBefore [];
+          ExecStartPre = lib.mkBefore [ ];
         };
       };
       tmpfiles.settings."traefik_folders" = {
@@ -78,24 +82,30 @@
                 scheme = "https";
               };
             };
-            forwardedHeaders.trustedIPs = ["$BUNNY_TRUSTED_IPS" ];
+            forwardedHeaders.trustedIPs = [ "$BUNNY_TRUSTED_IPS" ];
           };
           websecure = {
             address = ":443";
             asDefault = true;
             http = {
               tls.certResolver = "actalis";
-              middlewares = [ "crowdsec@file" "default@file" ];
+              middlewares = [
+                "crowdsec@file"
+                "default@file"
+              ];
             };
-            forwardedHeaders.trustedIPs = ["$BUNNY_TRUSTED_IPS" ];
+            forwardedHeaders.trustedIPs = [ "$BUNNY_TRUSTED_IPS" ];
           };
           websecure-8443 = {
             address = ":8443";
             http = {
               tls.certResolver = "actalis";
-              middlewares = [ "crowdsec@file" "default@file" ];
+              middlewares = [
+                "crowdsec@file"
+                "default@file"
+              ];
             };
-            forwardedHeaders.trustedIPs = ["$BUNNY_TRUSTED_IPS" ];
+            forwardedHeaders.trustedIPs = [ "$BUNNY_TRUSTED_IPS" ];
           };
         };
         serversTransport = {

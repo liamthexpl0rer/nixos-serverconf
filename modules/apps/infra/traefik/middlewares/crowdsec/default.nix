@@ -1,7 +1,9 @@
 {
   flake.modules.nixos.traefik = { lib, config, ... }: {
     sops.secrets = {
-      "crowdsec/bouncer-key-traefik" = { owner = "traefik"; };
+      "crowdsec/bouncer-key-traefik" = {
+        owner = "traefik";
+      };
     };
 
     # Crowdsec middleware
@@ -26,7 +28,9 @@
       path = [ "/run/current-system/sw" ];
       script = ''
         if ! cscli bouncers list | grep -q "traefik-plugin"; then
-          cscli bouncers add traefik-plugin --key "$(cat ${config.sops.secrets."crowdsec/bouncer-key-traefik".path})"
+          cscli bouncers add traefik-plugin --key "$(cat ${
+            config.sops.secrets."crowdsec/bouncer-key-traefik".path
+          })"
         fi
       '';
     };

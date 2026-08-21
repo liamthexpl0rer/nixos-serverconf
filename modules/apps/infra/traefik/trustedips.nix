@@ -8,7 +8,10 @@
         wants = [ "network-online.target" ];
         before = [ "traefik.service" ];
         wantedBy = [ "multi-user.target" ];
-        path = [ pkgs.curl pkgs.diffutils ];
+        path = [
+          pkgs.curl
+          pkgs.diffutils
+        ];
         serviceConfig = {
           Type = "oneshot";
           Restart = "on-failure";

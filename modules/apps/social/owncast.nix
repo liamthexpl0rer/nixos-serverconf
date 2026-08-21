@@ -22,7 +22,9 @@
         };
 
         # Owncast service
-        services.owncast.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.owncast.port}"; }];
+        services.owncast.loadbalancer.servers = [
+          { url = "http://localhost:${toString config.services.owncast.port}"; }
+        ];
       };
     };
   };

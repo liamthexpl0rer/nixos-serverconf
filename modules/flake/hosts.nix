@@ -1,4 +1,9 @@
-{ inputs, lib, config, ... }:
+{
+  inputs,
+  lib,
+  config,
+  ...
+}:
 let
   prefix = "hosts/";
 in
@@ -19,7 +24,10 @@ in
         name = lib.removePrefix prefix name;
         value = inputs.nixpkgs.lib.nixosSystem {
           inherit specialArgs;
-          modules = [ config.flake.modules.nixos.base module ];
+          modules = [
+            config.flake.modules.nixos.base
+            module
+          ];
         };
       }
     ))

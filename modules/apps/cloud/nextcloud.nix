@@ -6,7 +6,9 @@
       "mail/smtp/password" = { };
 
       # Nextcloud secrets
-      "nextcloud/adminpass" = { owner = "nextcloud"; };
+      "nextcloud/adminpass" = {
+        owner = "nextcloud";
+      };
       "nextcloud/oidc/client_secret" = { };
       "nextcloud/oidc/client_secret_digest" = { };
     };
@@ -17,23 +19,36 @@
       settings.identity_providers.oidc.authorization_policies.nak_only = {
         default_policy = "deny";
         rules = [
-          { policy = "two_factor"; subject = [ "group:admins" ]; }
-          { policy = "one_factor"; subject = [ "group:nak" ]; }
+          {
+            policy = "two_factor";
+            subject = [ "group:admins" ];
+          }
+          {
+            policy = "one_factor";
+            subject = [ "group:nak" ];
+          }
         ];
       };
     };
-    my.authelia.oidcClients = [{
-      client_id = "nextcloud";
-      client_name = "Nextcloud";
-      client_secret = config.sops.placeholder."nextcloud/oidc/client_secret_digest";
-      token_endpoint_auth_method = "client_secret_post";
-      public = false;
-      authorization_policy = "nak_only";
-      require_pkce = true;
-      pkce_challenge_method = "S256";
-      redirect_uris = [ "https://${config.my.nextcloud.domain}/apps/user_oidc/code" ];
-      scopes = [ "openid" "profile" "email" "groups" ];
-    }];
+    my.authelia.oidcClients = [
+      {
+        client_id = "nextcloud";
+        client_name = "Nextcloud";
+        client_secret = config.sops.placeholder."nextcloud/oidc/client_secret_digest";
+        token_endpoint_auth_method = "client_secret_post";
+        public = false;
+        authorization_policy = "nak_only";
+        require_pkce = true;
+        pkce_challenge_method = "S256";
+        redirect_uris = [ "https://${config.my.nextcloud.domain}/apps/user_oidc/code" ];
+        scopes = [
+          "openid"
+          "profile"
+          "email"
+          "groups"
+        ];
+      }
+    ];
     systemd.services.nextcloud-oidc = {
       after = [ "nextcloud-setup.service" ];
       wantedBy = [ "multi-user.target" ];
@@ -72,7 +87,9 @@
 
       # Nextcloud Apps
       appstoreEnable = true;
-      extraApps = with config.services.nextcloud.package.packages.apps; { inherit user_oidc contacts groupfolders; };
+      extraApps = with config.services.nextcloud.package.packages.apps; {
+        inherit user_oidc contacts groupfolders;
+      };
 
       # Configuration
       config = {
@@ -120,7 +137,12 @@
     };
 
     # NGINX Configuration
-    services.nginx.virtualHosts."${config.services.nextcloud.hostName}".listen = [ { addr = "127.0.0.1"; port = 8889; } ];
+    services.nginx.virtualHosts."${config.services.nextcloud.hostName}".listen = [
+      {
+        addr = "127.0.0.1";
+        port = 8889;
+      }
+    ];
 
     # Traefik Proxy
     services.traefik.dynamicConfigOptions = {
@@ -133,7 +155,7 @@
           };
         };
 
-        services.nextcloud.loadbalancer.servers = [{ url = "http://127.0.0.1:8889"; }];
+        services.nextcloud.loadbalancer.servers = [ { url = "http://127.0.0.1:8889"; } ];
       };
     };
   };

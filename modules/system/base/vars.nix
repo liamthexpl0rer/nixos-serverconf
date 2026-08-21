@@ -1,29 +1,37 @@
 {
   flake.modules.nixos.base = { lib, config, ... }: {
     options.my = {
-      domain = lib.mkOption { type = lib.types.str; default = "example.com"; };
+      domain = lib.mkOption {
+        type = lib.types.str;
+        default = "example.com";
+      };
 
       # Global mail options
       mail = lib.mkOption {
         default = null;
-        type = lib.types.nullOr (lib.types.submodule {
-          options = {
-            contact = lib.mkOption { type = lib.types.str; default = "me@example.com"; };
+        type = lib.types.nullOr (
+          lib.types.submodule {
+            options = {
+              contact = lib.mkOption {
+                type = lib.types.str;
+                default = "me@example.com";
+              };
 
-            # SMTP options
-            smtp = lib.mkOption {
-              type = lib.types.submodule {
-                options = {
-                  username = lib.mkOption { type = lib.types.str; };
-                  from_address = lib.mkOption { type = lib.types.str; };
-                  from_domain = lib.mkOption { type = lib.types.str; };
-                  host = lib.mkOption { type = lib.types.str; };
-                  port = lib.mkOption { type = lib.types.int; };
+              # SMTP options
+              smtp = lib.mkOption {
+                type = lib.types.submodule {
+                  options = {
+                    username = lib.mkOption { type = lib.types.str; };
+                    from_address = lib.mkOption { type = lib.types.str; };
+                    from_domain = lib.mkOption { type = lib.types.str; };
+                    host = lib.mkOption { type = lib.types.str; };
+                    port = lib.mkOption { type = lib.types.int; };
+                  };
                 };
               };
             };
-          };
-        });
+          }
+        );
       };
 
       # Duplicati options
@@ -68,7 +76,10 @@
               type = lib.types.submodule {
                 options = {
                   issuer = lib.mkOption { type = lib.types.str; };
-                  client_id = lib.mkOption { type = lib.types.str; default = null; };
+                  client_id = lib.mkOption {
+                    type = lib.types.str;
+                    default = null;
+                  };
                 };
               };
             };
@@ -87,7 +98,10 @@
               type = lib.types.submodule {
                 options = {
                   issuer = lib.mkOption { type = lib.types.str; };
-                  client_id = lib.mkOption { type = lib.types.str; default = null; };
+                  client_id = lib.mkOption {
+                    type = lib.types.str;
+                    default = null;
+                  };
                 };
               };
             };

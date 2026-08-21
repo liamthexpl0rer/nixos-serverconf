@@ -4,14 +4,15 @@
     imports = [
       # Include the results of the hardware scan.
       ./_hardware-configuration.nix
-    ] ++ (with config.flake.modules.nixos; [
-        # --- Users ---
-        l14m
+    ]
+    ++ (with config.flake.modules.nixos; [
+      # --- Users ---
+      l14m
 
-        # --- Services/Programs ---
-        traefik
-        crowdsec
-        owncast
+      # --- Services/Programs ---
+      traefik
+      crowdsec
+      owncast
     ]);
 
     # Enable DHCP possibilities

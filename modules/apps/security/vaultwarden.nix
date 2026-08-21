@@ -42,7 +42,12 @@
     services.postgresql = {
       enable = true;
 
-      ensureUsers = [{ name = "vaultwarden"; ensureDBOwnership = true; }];
+      ensureUsers = [
+        {
+          name = "vaultwarden";
+          ensureDBOwnership = true;
+        }
+      ];
       ensureDatabases = [ "vaultwarden" ];
     };
 
@@ -57,7 +62,9 @@
         };
 
         # Vaultwarden service
-        services.vaultwarden.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.vaultwarden.config.ROCKET_PORT}"; }];
+        services.vaultwarden.loadbalancer.servers = [
+          { url = "http://localhost:${toString config.services.vaultwarden.config.ROCKET_PORT}"; }
+        ];
       };
     };
   };

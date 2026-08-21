@@ -8,12 +8,15 @@
       };
     };
 
-
     modules.nixos.l14m = { pkgs, ... }: {
       users.users.l14m = {
         isNormalUser = true;
         description = "L14m";
-        extraGroups = [ "networkmanager" "wheel" "podman" ];
+        extraGroups = [
+          "networkmanager"
+          "wheel"
+          "podman"
+        ];
         initialPassword = "initpw";
 
         openssh.authorizedKeys.keys = [

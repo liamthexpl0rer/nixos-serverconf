@@ -42,7 +42,7 @@
         };
 
         # Duplicati service
-        services.duplicati.loadbalancer.servers = [{ url = "http://localhost:8200"; }];
+        services.duplicati.loadbalancer.servers = [ { url = "http://localhost:8200"; } ];
       };
     };
   };

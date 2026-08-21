@@ -2,17 +2,28 @@
   flake.modules.nixos.headscale = { config, ... }: {
     # SOPS secrets
     sops.secrets = {
-      "headscale/oidc/client_secret" = { owner = "headscale"; };
+      "headscale/oidc/client_secret" = {
+        owner = "headscale";
+      };
       "headscale/oidc/client_secret_digest" = { };
-      "headscale/api_key" = { owner = "headscale"; };
+      "headscale/api_key" = {
+        owner = "headscale";
+      };
 
-      "headplane/cookie_secret" = { owner = "headscale"; };
-      "headplane/oidc/client_secret" = { owner = "headscale"; };
+      "headplane/cookie_secret" = {
+        owner = "headscale";
+      };
+      "headplane/oidc/client_secret" = {
+        owner = "headscale";
+      };
       "headplane/oidc/client_secret_digest" = { };
     };
 
     # Open required network ports
-    networking.firewall.allowedTCPPorts = [ 3478 50443 ];
+    networking.firewall.allowedTCPPorts = [
+      3478
+      50443
+    ];
 
     # OIDC Configuration
     services.authelia.instances.main.enable = true;
@@ -26,7 +37,11 @@
         require_pkce = true;
         pkce_challenge_method = "S256";
         redirect_uris = [ "https://${config.my.headscale.domain}:8443/oidc/callback" ];
-        scopes = [ "openid" "profile" "email" ];
+        scopes = [
+          "openid"
+          "profile"
+          "email"
+        ];
       }
       {
         client_id = "headplane";
@@ -37,7 +52,11 @@
         require_pkce = true;
         pkce_challenge_method = "S256";
         redirect_uris = [ "https://${config.my.headplane.domain}/admin/oidc/callback" ];
-        scopes = [ "openid" "profile" "email" ];
+        scopes = [
+          "openid"
+          "profile"
+          "email"
+        ];
       }
     ];
 
@@ -117,8 +136,12 @@
           };
         };
 
-        services.headscale.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.headscale.port}"; }];
-        services.headplane.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.headplane.settings.server.port}"; }];
+        services.headscale.loadbalancer.servers = [
+          { url = "http://localhost:${toString config.services.headscale.port}"; }
+        ];
+        services.headplane.loadbalancer.servers = [
+          { url = "http://localhost:${toString config.services.headplane.settings.server.port}"; }
+        ];
       };
     };
   };

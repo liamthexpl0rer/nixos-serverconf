@@ -18,6 +18,5 @@
     nixpkgs-crowdsec.url = "github:TornaxO7/nixpkgs/saltsprint";
   };
 
-  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; }
-    (inputs.import-tree ./modules);
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 }

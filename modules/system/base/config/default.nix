@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.base = {pkgs, ... }: {
+  flake.modules.nixos.base = { pkgs, ... }: {
     # Bootloader
     boot.loader.systemd-boot = {
       enable = true;
@@ -70,6 +70,9 @@
     };
 
     # Enable flakes
-    nix.settings.experimental-features = [ "nix-command" "flakes" ];
+    nix.settings.experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
   };
 }

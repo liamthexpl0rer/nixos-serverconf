@@ -54,17 +54,23 @@
 
     # OIDC Configuration
     services.authelia.instances.main.enable = true;
-    my.authelia.oidcClients = [{
-      client_id = "matrix-synapse";
-      client_name = "Matrix";
-      client_secret = config.sops.placeholder."synapse/oidc/client_secret_digest";
-      public = false;
-      authorization_policy = "admin_only";
-      require_pkce = true;
-      pkce_challenge_method = "S256";
-      redirect_uris = [ "https://${config.my.synapse.domain}/_synapse/client/oidc/callback" ];
-      scopes = [ "openid" "profile" "email" ];
-    }];
+    my.authelia.oidcClients = [
+      {
+        client_id = "matrix-synapse";
+        client_name = "Matrix";
+        client_secret = config.sops.placeholder."synapse/oidc/client_secret_digest";
+        public = false;
+        authorization_policy = "admin_only";
+        require_pkce = true;
+        pkce_challenge_method = "S256";
+        redirect_uris = [ "https://${config.my.synapse.domain}/_synapse/client/oidc/callback" ];
+        scopes = [
+          "openid"
+          "profile"
+          "email"
+        ];
+      }
+    ];
 
     # Configuration
     services.matrix-synapse = {
@@ -76,16 +82,23 @@
       settings = {
         server_name = config.my.synapse.server_name;
         public_baseurl = "https://${config.my.synapse.domain}";
-        listeners = [{
-          port = 8008;
-          resources = [{
-            compress = false;
-            names = [ "client" "federation" ];
-          }];
-          tls = false;
-          type = "http";
-          x_forwarded = true;
-        }];
+        listeners = [
+          {
+            port = 8008;
+            resources = [
+              {
+                compress = false;
+                names = [
+                  "client"
+                  "federation"
+                ];
+              }
+            ];
+            tls = false;
+            type = "http";
+            x_forwarded = true;
+          }
+        ];
 
         # Database
         database = {
@@ -102,7 +115,7 @@
         media_store_path = "${config.services.matrix-synapse.dataDir}/media_store";
         report_stats = false;
         signing_key_path = "${config.services.matrix-synapse.dataDir}/homeserver.signing.key";
-        trusted_key_servers = [{ server_name = "matrix.org"; }];
+        trusted_key_servers = [ { server_name = "matrix.org"; } ];
         max_event_delay_duration = "24h";
         rc_message = {
           per_second = 0.5;
@@ -166,7 +179,12 @@
       enable = true;
 
       virtualHosts."${config.my.synapse.server_name}" = {
-        listen = [{ addr = "127.0.0.1"; port = 8888; }];
+        listen = [
+          {
+            addr = "127.0.0.1";
+            port = 8888;
+          }
+        ];
 
         locations = {
           "/.well-known/matrix/server" = {
@@ -202,7 +220,12 @@
     services.postgresql = {
       enable = true;
 
-      ensureUsers = [{ name = "matrix-synapse"; ensureDBOwnership = true; }];
+      ensureUsers = [
+        {
+          name = "matrix-synapse";
+          ensureDBOwnership = true;
+        }
+      ];
       ensureDatabases = [ "matrix-synapse" ];
     };
 
@@ -256,10 +279,14 @@
         };
 
         services = {
-          synapse-nginx.loadbalancer.servers = [{ url = "http://localhost:8888"; }];
-          synapse-server.loadbalancer.servers = [{ url = "http://localhost:8008"; }];
-          synapse-livekit-jwt.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.lk-jwt-service.port}"; }];
-          synapse-livekit-sfu.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.livekit.settings.port}"; }];
+          synapse-nginx.loadbalancer.servers = [ { url = "http://localhost:8888"; } ];
+          synapse-server.loadbalancer.servers = [ { url = "http://localhost:8008"; } ];
+          synapse-livekit-jwt.loadbalancer.servers = [
+            { url = "http://localhost:${toString config.services.lk-jwt-service.port}"; }
+          ];
+          synapse-livekit-sfu.loadbalancer.servers = [
+            { url = "http://localhost:${toString config.services.livekit.settings.port}"; }
+          ];
         };
       };
     };
