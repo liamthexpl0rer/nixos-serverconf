@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.traefik = { config, ... }: {
+  flake.modules.nixos.deps = { config, ... }: {
     # Default middleware
     services.traefik.dynamicConfigOptions = {
       http.middlewares = {

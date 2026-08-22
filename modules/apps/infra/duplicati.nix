@@ -29,9 +29,13 @@
       '';
     };
 
+    # Authelia ForwardAuth
+    services.authelia.instances.main.enable = true;
+
     # Traefik Proxy
-    services.traefik.dynamicConfigOptions = {
-      http = {
+    services.traefik = {
+      enable = true;
+      dynamicConfigOptions.http = {
         # Duplicati router
         routers.duplicati = {
           service = "duplicati";

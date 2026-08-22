@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.traefik = { config, pkgs, ... }: {
+  flake.modules.nixos.deps = { config, pkgs, ... }: {
     # Systemd configuration
     systemd = {
       services.bunny-trustedips-update = {

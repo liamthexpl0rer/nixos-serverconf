@@ -121,27 +121,35 @@
     };
 
     # Traefik Proxy
-    services.traefik.dynamicConfigOptions = {
-      http = {
+    services.traefik = {
+      enable = true;
+      dynamicConfigOptions.http = {
         routers = {
+          # Headscale router
           headscale = {
             service = "headscale";
             entrypoints = [ "websecure-8443" ];
             rule = "Host(`${config.my.headscale.domain}`)";
           };
+
+          # Headplane router
           headplane = {
             service = "headplane";
             entrypoints = "websecure";
             rule = "Host(`${config.my.headplane.domain}`) && PathPrefix(`/admin`)";
           };
         };
+        services = {
+          # Headscale service
+          headscale.loadbalancer.servers = [
+            { url = "http://localhost:${toString config.services.headscale.port}"; }
+          ];
 
-        services.headscale.loadbalancer.servers = [
-          { url = "http://localhost:${toString config.services.headscale.port}"; }
-        ];
-        services.headplane.loadbalancer.servers = [
-          { url = "http://localhost:${toString config.services.headplane.settings.server.port}"; }
-        ];
+          # Headplane service
+          headplane.loadbalancer.servers = [
+            { url = "http://localhost:${toString config.services.headplane.settings.server.port}"; }
+          ];
+        };
       };
     };
   };

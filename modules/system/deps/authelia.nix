@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.authelia =
+  flake.modules.nixos.deps =
     { config, lib, ... }:
     let
       autheliaUser = config.services.authelia.instances.main.user;

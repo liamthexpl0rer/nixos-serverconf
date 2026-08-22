@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.traefik = { lib, config, ... }: {
+  flake.modules.nixos.deps = { lib, config, ... }: {
     # SOPS secrets
     sops = {
       secrets = {
@@ -50,27 +50,17 @@
 
       # Static Configuration
       staticConfigOptions = {
-        global = {
-          sendAnonymousUsage = false;
-        };
+        global.sendAnonymousUsage = false;
         log = {
           level = "INFO";
           filePath = "${config.services.traefik.dataDir}/traefik.log";
         };
-        accessLog = {
-          filePath = "/var/log/traefik/access.log";
-        };
+        accessLog.filePath = "/var/log/traefik/access.log";
 
         # Plugins
-        experimental.plugins = {
-          crowdsec-bouncer = {
-            moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
-            version = "v1.6.0";
-          };
-          geoblock = {
-            moduleName = "github.com/PascalMinder/geoblock";
-            version = "v0.2.5";
-          };
+        experimental.plugins.crowdsec-bouncer = {
+          moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
+          version = "v1.6.0";
         };
 
         # Entrypoints
@@ -110,9 +100,7 @@
             forwardedHeaders.trustedIPs = [ "$BUNNY_TRUSTED_IPS" ];
           };
         };
-        serversTransport = {
-          insecureSkipVerify = true;
-        };
+        serversTransport.insecureSkipVerify = true;
 
         # Providers
         providers = {

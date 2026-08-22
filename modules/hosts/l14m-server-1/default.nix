@@ -14,11 +14,9 @@
       duplicati
       dockhand
       crowdsec
-      traefik
 
       # --- Optional services ---
       firewall-bunny
-      authelia
       vaultwarden
       headscale
       synapse

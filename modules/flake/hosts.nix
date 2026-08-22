@@ -25,9 +25,12 @@ in
         value = inputs.nixpkgs.lib.nixosSystem {
           inherit specialArgs;
           modules = [
-            config.flake.modules.nixos.base
             module
-          ];
+          ]
+          ++ (with config.flake.modules.nixos; [
+            base
+            deps
+          ]);
         };
       }
     ))

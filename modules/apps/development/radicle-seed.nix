@@ -49,25 +49,28 @@
     };
 
     # Traefik Proxy
-    services.traefik.dynamicConfigOptions.http = {
-      routers = {
-        radicle-api = {
-          service = "radicle-api";
-          entrypoints = [ "websecure-8448" ];
-          rule = "Host(`${config.my.radicle.domains.web}`) && (PathPrefix(`/api`)";
+    services.traefik = {
+      enable = true;
+      dynamicConfigOptions.http = {
+        routers = {
+          radicle-api = {
+            service = "radicle-api";
+            entrypoints = [ "websecure-8448" ];
+            rule = "Host(`${config.my.radicle.domains.web}`) && (PathPrefix(`/api`)";
+          };
+          radicle-explorer = {
+            service = "radicle-explorer";
+            entrypoints = [ "websecure" ];
+            rule = "Host(`${config.my.radicle.domains.web}`)";
+          };
         };
-        radicle-explorer = {
-          service = "radicle-explorer";
-          entrypoints = [ "websecure" ];
-          rule = "Host(`${config.my.radicle.domains.web}`)";
-        };
-      };
 
-      services = {
-        radicle-api.loadbalancer.servers = [
-          { url = "http://localhost:${toString config.services.radicle.httpd.listenPort}"; }
-        ];
-        radicle-explorer.loadbalancer.servers = [ { url = "http://localhost:8081"; } ];
+        services = {
+          radicle-api.loadbalancer.servers = [
+            { url = "http://localhost:${toString config.services.radicle.httpd.listenPort}"; }
+          ];
+          radicle-explorer.loadbalancer.servers = [ { url = "http://localhost:8081"; } ];
+        };
       };
     };
   };

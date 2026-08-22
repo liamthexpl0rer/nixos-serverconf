@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.traefik = { lib, config, ... }: {
+  flake.modules.nixos.deps = { lib, config, ... }: {
     sops.secrets = {
       "crowdsec/bouncer-key-traefik" = {
         owner = "traefik";

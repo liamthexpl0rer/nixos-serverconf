@@ -52,8 +52,9 @@
     };
 
     # Traefik Proxy
-    services.traefik.dynamicConfigOptions = {
-      http = {
+    services.traefik = {
+      enable = true;
+      dynamicConfigOptions.http = {
         # Vaultwarden router
         routers.vaultwarden = {
           service = "vaultwarden";

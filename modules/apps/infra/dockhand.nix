@@ -84,5 +84,8 @@
         };
         wantedBy = [ "multi-user.target" ];
       };
+
+      # Traefik Proxy
+      services.traefik.enable = true;
     };
 }

@@ -110,7 +110,6 @@
             cp_max = 10;
           };
         };
-
         log_config = "${config.services.matrix-synapse.dataDir}/homeserver.log.config";
         media_store_path = "${config.services.matrix-synapse.dataDir}/media_store";
         report_stats = false;
@@ -177,7 +176,6 @@
     # NGINX Configuration
     services.nginx = {
       enable = true;
-
       virtualHosts."${config.my.synapse.server_name}" = {
         listen = [
           {
@@ -185,7 +183,6 @@
             port = 8888;
           }
         ];
-
         locations = {
           "/.well-known/matrix/server" = {
             extraConfig = ''
@@ -219,7 +216,6 @@
     # Postgres Configuration
     services.postgresql = {
       enable = true;
-
       ensureUsers = [
         {
           name = "matrix-synapse";
@@ -245,14 +241,16 @@
     ];
 
     # Traefik Proxy
-    services.traefik.dynamicConfigOptions = {
-      http = {
+    services.traefik = {
+      enable = true;
+      dynamicConfigOptions.http = {
         middlewares = {
           strip-livekit-jwt.stripPrefix.prefixes = [ "/livekit/jwt" ];
           strip-livekit-sfu.stripPrefix.prefixes = [ "/livekit/sfu" ];
         };
 
         routers = {
+          # Synapse routers
           synapse-nginx = {
             service = "synapse-nginx";
             entrypoints = "websecure";
@@ -264,6 +262,7 @@
             rule = "Host(`${config.my.synapse.domain}`)";
           };
 
+          # MatrixRTC/Livekit routers
           synapse-livekit-jwt = {
             service = "synapse-livekit-jwt";
             entrypoints = "websecure";
@@ -277,10 +276,12 @@
             middlewares = [ "strip-livekit-sfu" ];
           };
         };
-
         services = {
+          #Synapse services
           synapse-nginx.loadbalancer.servers = [ { url = "http://localhost:8888"; } ];
           synapse-server.loadbalancer.servers = [ { url = "http://localhost:8008"; } ];
+
+          # MatrixRTC/Livekit services
           synapse-livekit-jwt.loadbalancer.servers = [
             { url = "http://localhost:${toString config.services.lk-jwt-service.port}"; }
           ];
