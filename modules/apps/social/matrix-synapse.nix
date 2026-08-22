@@ -125,6 +125,16 @@
           burst_count = 20;
         };
 
+        # Room publication
+        room_list_publication_rules = [
+          {
+            user_id = "@liamthexpl0rer:${config.my.synapse.server_name}";
+            alias = "*";
+            room_id = "*";
+            action = "allow";
+          }
+        ];
+
         # Retention
         retention = {
           enabled = true;
