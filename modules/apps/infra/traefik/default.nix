@@ -7,8 +7,10 @@
         "traefik/acme-actalis/kid" = { };
         "traefik/acme-actalis/hmac" = { };
       };
-      templates."traefik-secrets.env".content = ''
+      templates."traefik.env".content = ''
         BUNNY_API_KEY=${config.sops.placeholder."traefik/dns/bunny-key"}
+        BUNNY_POLLING_INTERVAL=15
+        BUNNY_PROPAGATION_TIMEOUT=600
         ACME_ACTALIS_KID=${config.sops.placeholder."traefik/acme-actalis/kid"}
         ACME_ACTALIS_HMAC=${config.sops.placeholder."traefik/acme-actalis/hmac"}
       '';
@@ -141,8 +143,8 @@
         };
       };
       environmentFiles = [
-        config.sops.templates."traefik-secrets.env".path
         "/var/lib/bunny-ips/traefik.env"
+        config.sops.templates."traefik.env".path
       ];
     };
   };

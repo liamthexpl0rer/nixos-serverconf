@@ -201,6 +201,7 @@
           middlewares.authelia.forwardAuth = {
             address = "http://localhost:9091/api/authz/forward-auth";
             trustForwardHeader = true;
+            maxResponseBodySize = 8192;
             authResponseHeaders = [
               "Remote-User"
               "Remote-Groups"
