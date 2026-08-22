@@ -194,31 +194,41 @@
           }
         ];
         locations = {
-          "/.well-known/matrix/server" = {
-            extraConfig = ''
-              access_log off;
-              add_header Access-Control-Allow-Origin *;
-              default_type application/json;
-              return 200 '{"m.server": "${config.my.synapse.domain}:443"}';
-            '';
-          };
-          "/.well-known/matrix/client" = {
-            extraConfig = ''
-              access_log off;
-              add_header Access-Control-Allow-Origin *;
-              default_type application/json;
-              return 200 '{
-                 "m.homeserver": {
-                      "base_url": "https://${config.my.synapse.domain}"
-                 },
-                 "org.matrix.msc4143.rtc_foci": [
-                   {
-                     "type": "livekit", "livekit_service_url": "https://${config.my.synapse.domain}/livekit/jwt"
-                   }
-                 ]
-              }';
-            '';
-          };
+          "/.well-known/matrix/server".extraConfig = ''
+            access_log off;
+            add_header Access-Control-Allow-Origin *;
+            default_type application/json;
+            return 200 '{"m.server": "${config.my.synapse.domain}:443"}';
+          '';
+          "/.well-known/matrix/client".extraConfig = ''
+            access_log off;
+            add_header Access-Control-Allow-Origin *;
+            default_type application/json;
+            return 200 '{
+              "m.homeserver": {
+                  "base_url": "https://${config.my.synapse.domain}"
+              },
+              "org.matrix.msc4143.rtc_foci": [
+               {
+                 "type": "livekit", "livekit_service_url": "https://${config.my.synapse.domain}/livekit/jwt"
+               }
+              ]
+            }';
+          '';
+          "/.well-known/matrix/support".extraConfig = ''
+            access_log off;
+            add_header Access-Control-Allow-Origin *;
+            default_type application/json;
+            return 200 '{
+              "contacts": [
+                {
+                  "email_address": "${config.my.mail.contact}",
+                  "matrix_id": "@liamthexpl0rer:${config.my.synapse.server_name}",
+                  "role": "m.role.admin"
+                }
+              ]
+            }';
+          '';
         };
       };
     };
