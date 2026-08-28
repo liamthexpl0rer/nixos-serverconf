@@ -128,6 +128,15 @@
         };
       };
 
+      # Murmur options
+      murmur = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
       # Radicle options
       radicle.domains = lib.mkOption {
         type = lib.types.submodule {
@@ -196,6 +205,7 @@
         domain = lib.mkDefault "chat.${config.my.domain}";
         server_name = lib.mkDefault config.my.domain;
       };
+      murmur.domain = lib.mkDefault "voice.${config.my.domain}";
       radicle.domains = {
         web = lib.mkDefault "rad.${config.my.domain}";
         p2p = lib.mkDefault "rad-p2p.${config.my.domain}";

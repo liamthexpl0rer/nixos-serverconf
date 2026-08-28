@@ -3,16 +3,16 @@
     # SOPS secrets
     sops = {
       secrets = {
-        "traefik/dns/bunny-key" = { };
-        "traefik/acme-actalis/kid" = { };
-        "traefik/acme-actalis/hmac" = { };
+        "acme/dns/bunny-key" = { };
+        "acme/p-actalis/kid" = { };
+        "acme/p-actalis/hmac" = { };
       };
       templates."traefik.env".content = ''
-        BUNNY_API_KEY=${config.sops.placeholder."traefik/dns/bunny-key"}
+        BUNNY_API_KEY=${config.sops.placeholder."acme/dns/bunny-key"}
         BUNNY_POLLING_INTERVAL=15
         BUNNY_PROPAGATION_TIMEOUT=600
-        ACME_ACTALIS_KID=${config.sops.placeholder."traefik/acme-actalis/kid"}
-        ACME_ACTALIS_HMAC=${config.sops.placeholder."traefik/acme-actalis/hmac"}
+        ACME_ACTALIS_KID=${config.sops.placeholder."acme/p-actalis/kid"}
+        ACME_ACTALIS_HMAC=${config.sops.placeholder."acme/p-actalis/hmac"}
       '';
     };
 
