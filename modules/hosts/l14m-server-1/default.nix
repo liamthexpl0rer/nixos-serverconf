@@ -4,30 +4,28 @@
     imports = [
       # Include the results of the hardware scan.
       ./_hardware-configuration.nix
-    ] ++ (with config.flake.modules.nixos; [
-        base
+    ]
+    ++ (with config.flake.modules.nixos; [
+      # --- Users ---
+      l14m
 
-        # --- Users ---
-        l14m
+      # --- Core services ---
+      vm-guest
+      duplicati
+      dockhand
+      crowdsec
 
-        # --- Core services ---
-        vm-guest
-        duplicati
-        dockhand
-        crowdsec
-        traefik
+      # --- Optional services ---
+      firewall-bunny
+      vaultwarden
+      headscale
+      synapse
+      murmur
+      #gitea-runner
 
-        # --- Optional services ---
-        authentik
-        keycloak
-        vaultwarden
-        headscale
-        synapse
-        #gitea-runner
-
-        # --- NAK services ---
-        nextcloud
-        owncast
+      # --- NAK services ---
+      nextcloud
+      owncast
     ]);
 
     # Service configuration
@@ -40,7 +38,6 @@
       onlyoffice.domain = "nak-office.l14mx.de";
       owncast.domain = "nak-live.l14mx.de";
 
-
       # Global mail variables
       mail = {
         contact = "liamthexpl0rer@l14mx.de";
@@ -52,6 +49,43 @@
           host = "mxf92c.netcup.net";
           port = 465;
         };
+      };
+    };
+
+    # Network configuration
+    networking = {
+      # DNS Servers
+      nameservers = [
+        "46.38.225.230"
+        "46.38.252.230"
+        "2a03:4000:0:1::e1e6"
+        "2a03:4000:8000::fce6"
+      ];
+
+      # Static IPs
+      interfaces.ens3 = {
+        ipv6.addresses = [
+          {
+            address = "2a03:4000:2:c1d::10";
+            prefixLength = 64;
+          }
+        ];
+        ipv4.addresses = [
+          {
+            address = "46.38.237.119";
+            prefixLength = 21;
+          }
+        ];
+      };
+
+      # Default Gateways
+      defaultGateway = {
+        address = "46.38.232.1";
+        interface = "ens3";
+      };
+      defaultGateway6 = {
+        address = "fe80::1";
+        interface = "ens3";
       };
     };
 

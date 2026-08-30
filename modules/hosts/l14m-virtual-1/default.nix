@@ -4,17 +4,19 @@
     imports = [
       # Include the results of the hardware scan.
       ./_hardware-configuration.nix
-    ] ++ (with config.flake.modules.nixos; [
-        base
+    ]
+    ++ (with config.flake.modules.nixos; [
+      # --- Users ---
+      l14m
 
-        # --- Users ---
-        l14m
-
-        # --- Services/Programs ---
-        traefik
-        crowdsec
-        owncast
+      # --- Services/Programs ---
+      traefik
+      crowdsec
+      owncast
     ]);
+
+    # Enable DHCP possibilities
+    networking.networkmanager.enable = true;
 
     # This value determines the NixOS release from which the default
     # settings for stateful data, like file locations and database versions

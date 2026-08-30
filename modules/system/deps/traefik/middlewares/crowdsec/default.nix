@@ -1,14 +1,16 @@
 {
-  flake.modules.nixos.traefik = { lib, config, ... }: {
+  flake.modules.nixos.deps = { lib, config, ... }: {
     sops.secrets = {
-      "crowdsec/bouncer-key-traefik" = { owner = "traefik"; };
+      "crowdsec/bouncer-key-traefik" = {
+        owner = "traefik";
+      };
     };
 
     # Crowdsec middleware
     services.traefik.dynamicConfigOptions = lib.mkIf config.services.crowdsec.enable {
       http.middlewares.crowdsec.plugin.crowdsec-bouncer = {
         enabled = true;
-        crowdsecLapiHost = "localhost:8080";
+        crowdsecLapiHost = config.services.crowdsec.settings.config.api.server.listen_uri;
         crowdsecLapiKeyFile = config.sops.secrets."crowdsec/bouncer-key-traefik".path;
       };
     };
@@ -26,7 +28,9 @@
       path = [ "/run/current-system/sw" ];
       script = ''
         if ! cscli bouncers list | grep -q "traefik-plugin"; then
-          cscli bouncers add traefik-plugin --key "$(cat ${config.sops.secrets."crowdsec/bouncer-key-traefik".path})"
+          cscli bouncers add traefik-plugin --key "$(cat ${
+            config.sops.secrets."crowdsec/bouncer-key-traefik".path
+          })"
         fi
       '';
     };

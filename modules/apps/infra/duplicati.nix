@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.duplicati = { config, pkgs, ... }: {
+  flake.modules.nixos.duplicati = { config, ... }: {
     # SOPS secrets
     sops = {
       secrets = {
@@ -25,24 +25,28 @@
     services.duplicati = {
       enable = true;
       parameters = ''
-        --webservice-allowedhostnames=${config.my.duplicati.domain}
+        --webservice-allowedhostnames=*
       '';
     };
 
+    # Authelia ForwardAuth
+    services.authelia.instances.main.enable = true;
+
     # Traefik Proxy
-    services.traefik.dynamicConfigOptions = {
-      http = {
+    services.traefik = {
+      enable = true;
+      dynamicConfigOptions.http = {
         # Duplicati router
         routers.duplicati = {
           service = "duplicati";
           entrypoints = "websecure";
           rule = "Host(`${config.my.duplicati.domain}`)";
-          middlewares = [ "authentik@file" ];
+          middlewares = [ "authelia@file" ];
           tls.certresolver = "letsencrypt";
         };
 
         # Duplicati service
-        services.duplicati.loadbalancer.servers = [{ url = "http://localhost:8200"; }];
+        services.duplicati.loadbalancer.servers = [ { url = "http://localhost:8200"; } ];
       };
     };
   };

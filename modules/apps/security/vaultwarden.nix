@@ -4,7 +4,6 @@
     sops = {
       secrets = {
         # SMTP mail
-        "mail/smtp/username" = { };
         "mail/smtp/password" = { };
 
         # Vaultwarden
@@ -13,7 +12,6 @@
       templates."vaultwarden-secrets.env".content = ''
         ADMIN_TOKEN=${config.sops.placeholder."vaultwarden/admin_token"}
         SMTP_PASSWORD=${config.sops.placeholder."mail/smtp/password"}
-        SMTP_USERNAME=${config.sops.placeholder."mail/smtp/username"}
       '';
     };
 
@@ -33,8 +31,10 @@
         SIGNUPS_VERIFY = true;
         SMTP_FROM = "${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}";
         SMTP_FROM_NAME = "Vaultwarden";
+        SMTP_USERNAME = config.my.mail.smtp.username;
         SMTP_HOST = config.my.mail.smtp.host;
         SMTP_PORT = config.my.mail.smtp.port;
+        SMTP_SECURITY = if config.my.mail.smtp.port == 465 then "force_tls" else "starttls";
       };
     };
 
@@ -42,23 +42,30 @@
     services.postgresql = {
       enable = true;
 
-      ensureUsers = [{ name = "vaultwarden"; ensureDBOwnership = true; }];
+      ensureUsers = [
+        {
+          name = "vaultwarden";
+          ensureDBOwnership = true;
+        }
+      ];
       ensureDatabases = [ "vaultwarden" ];
     };
 
     # Traefik Proxy
-    services.traefik.dynamicConfigOptions = {
-      http = {
+    services.traefik = {
+      enable = true;
+      dynamicConfigOptions.http = {
         # Vaultwarden router
         routers.vaultwarden = {
           service = "vaultwarden";
           entrypoints = [ "websecure" ];
           rule = "Host(`${config.my.vaultwarden.domain}`)";
-          tls.certresolver = "letsencrypt";
         };
 
         # Vaultwarden service
-        services.vaultwarden.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.vaultwarden.config.ROCKET_PORT}"; }];
+        services.vaultwarden.loadbalancer.servers = [
+          { url = "http://localhost:${toString config.services.vaultwarden.config.ROCKET_PORT}"; }
+        ];
       };
     };
   };

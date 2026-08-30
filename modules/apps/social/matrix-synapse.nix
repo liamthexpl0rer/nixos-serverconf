@@ -4,12 +4,11 @@
     sops = {
       secrets = {
         # SMTP mail
-        "mail/smtp/username" = { };
         "mail/smtp/password" = { };
 
         # Synapse OIDC
-        "synapse/oidc/client_id" = { };
         "synapse/oidc/client_secret" = { };
+        "synapse/oidc/client_secret_digest" = { };
 
         # Synapse secrets
         "synapse/secret/livekit_api_key" = { };
@@ -17,39 +16,61 @@
         "synapse/secret/macaroon_secret_key" = { };
         "synapse/secret/form_secret" = { };
       };
-      templates."synapse-secrets.yaml" = {
-        owner = "matrix-synapse";
-        content = ''
-          registration_shared_secret: ${config.sops.placeholder."synapse/secret/registration_shared_secret"}
-          macaroon_secret_key: ${config.sops.placeholder."synapse/secret/macaroon_secret_key"}
-          form_secret: ${config.sops.placeholder."synapse/secret/form_secret"}
+      templates = {
+        "synapse-secrets.yaml" = {
+          owner = "matrix-synapse";
+          content = ''
+            registration_shared_secret: ${config.sops.placeholder."synapse/secret/registration_shared_secret"}
+            macaroon_secret_key: ${config.sops.placeholder."synapse/secret/macaroon_secret_key"}
+            form_secret: ${config.sops.placeholder."synapse/secret/form_secret"}
 
-          email:
-            smtp_user: ${config.sops.placeholder."mail/smtp/username"}
-            smtp_pass: ${config.sops.placeholder."mail/smtp/password"}
-            notif_from: "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>"
+            email:
+              smtp_pass: ${config.sops.placeholder."mail/smtp/password"}
+              notif_from: "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>"
 
-          oidc_providers:
-            - idp_id: authentik
-              idp_name: Authentik
-              discover: true
-              issuer: ${config.my.synapse.oidc.issuer}
-              client_id: ${config.sops.placeholder."synapse/oidc/client_id"}
-              client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
-              scopes:
-                - openid
-                - profile
-                - email
-              user_mapping_provider:
-                config:
-                  localpart_template: "{{ user.preferred_username }}"
-                  display_name_template: "{{ user.name|capitalize }}"
+            oidc_providers:
+              - idp_id: authelia
+                idp_name: Authelia
+                discover: true
+                pkce_method: "always"
+                issuer: https://${config.my.authelia.domain}
+                client_id: matrix-synapse
+                client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
+                scopes:
+                  - openid
+                  - profile
+                  - email
+                user_mapping_provider:
+                  config:
+                    localpart_template: "{{ user.preferred_username }}"
+                    display_name_template: "{{ user.name|capitalize }}"
+          '';
+        };
+        "synapse-livekit-secret.txt".content = ''
+          matrix: ${config.sops.placeholder."synapse/secret/livekit_api_key"}
         '';
       };
-      templates."synapse-livekit-secret.txt".content = ''
-        matrix: ${config.sops.placeholder."synapse/secret/livekit_api_key"}
-      '';
     };
+
+    # OIDC Configuration
+    services.authelia.instances.main.enable = true;
+    my.authelia.oidcClients = [
+      {
+        client_id = "matrix-synapse";
+        client_name = "Matrix";
+        client_secret = config.sops.placeholder."synapse/oidc/client_secret_digest";
+        public = false;
+        authorization_policy = "admin_only";
+        require_pkce = true;
+        pkce_challenge_method = "S256";
+        redirect_uris = [ "https://${config.my.synapse.domain}/_synapse/client/oidc/callback" ];
+        scopes = [
+          "openid"
+          "profile"
+          "email"
+        ];
+      }
+    ];
 
     # Configuration
     services.matrix-synapse = {
@@ -61,16 +82,23 @@
       settings = {
         server_name = config.my.synapse.server_name;
         public_baseurl = "https://${config.my.synapse.domain}";
-        listeners = [{
-          port = 8008;
-          resources = [{
-            compress = false;
-            names = [ "client" "federation" ];
-          }];
-          tls = false;
-          type = "http";
-          x_forwarded = true;
-        }];
+        listeners = [
+          {
+            port = 8008;
+            resources = [
+              {
+                compress = false;
+                names = [
+                  "client"
+                  "federation"
+                ];
+              }
+            ];
+            tls = false;
+            type = "http";
+            x_forwarded = true;
+          }
+        ];
 
         # Database
         database = {
@@ -82,12 +110,11 @@
             cp_max = 10;
           };
         };
-
         log_config = "${config.services.matrix-synapse.dataDir}/homeserver.log.config";
         media_store_path = "${config.services.matrix-synapse.dataDir}/media_store";
         report_stats = false;
         signing_key_path = "${config.services.matrix-synapse.dataDir}/homeserver.signing.key";
-        trusted_key_servers = [{ server_name = "matrix.org"; }];
+        trusted_key_servers = [ { server_name = "matrix.org"; } ];
         max_event_delay_duration = "24h";
         rc_message = {
           per_second = 0.5;
@@ -97,6 +124,16 @@
           per_second = 1;
           burst_count = 20;
         };
+
+        # Room publication
+        room_list_publication_rules = [
+          {
+            user_id = "@liamthexpl0rer:${config.my.synapse.server_name}";
+            alias = "*";
+            room_id = "*";
+            action = "allow";
+          }
+        ];
 
         # Retention
         retention = {
@@ -109,6 +146,7 @@
 
         # E-Mail
         email = {
+          smtp_user = config.my.mail.smtp.username;
           smtp_host = config.my.mail.smtp.host;
           smtp_port = config.my.mail.smtp.port;
           require_transport_security = true;
@@ -148,36 +186,49 @@
     # NGINX Configuration
     services.nginx = {
       enable = true;
-
       virtualHosts."${config.my.synapse.server_name}" = {
-        listen = [{ addr = "127.0.0.1"; port = 8888; }];
-
+        listen = [
+          {
+            addr = "127.0.0.1";
+            port = 8888;
+          }
+        ];
         locations = {
-          "/.well-known/matrix/server" = {
-            extraConfig = ''
-              access_log off;
-              add_header Access-Control-Allow-Origin *;
-              default_type application/json;
-              return 200 '{"m.server": "${config.my.synapse.domain}:443"}';
-            '';
-          };
-          "/.well-known/matrix/client" = {
-            extraConfig = ''
-              access_log off;
-              add_header Access-Control-Allow-Origin *;
-              default_type application/json;
-              return 200 '{
-                 "m.homeserver": {
-                      "base_url": "https://${config.my.synapse.domain}"
-                 },
-                 "org.matrix.msc4143.rtc_foci": [
-                   {
-                     "type": "livekit", "livekit_service_url": "https://${config.my.synapse.domain}/livekit/jwt"
-                   }
-                 ]
-              }';
-            '';
-          };
+          "/.well-known/matrix/server".extraConfig = ''
+            access_log off;
+            add_header Access-Control-Allow-Origin *;
+            default_type application/json;
+            return 200 '{"m.server": "${config.my.synapse.domain}:443"}';
+          '';
+          "/.well-known/matrix/client".extraConfig = ''
+            access_log off;
+            add_header Access-Control-Allow-Origin *;
+            default_type application/json;
+            return 200 '{
+              "m.homeserver": {
+                  "base_url": "https://${config.my.synapse.domain}"
+              },
+              "org.matrix.msc4143.rtc_foci": [
+               {
+                 "type": "livekit", "livekit_service_url": "https://${config.my.synapse.domain}/livekit/jwt"
+               }
+              ]
+            }';
+          '';
+          "/.well-known/matrix/support".extraConfig = ''
+            access_log off;
+            add_header Access-Control-Allow-Origin *;
+            default_type application/json;
+            return 200 '{
+              "contacts": [
+                {
+                  "email_address": "${config.my.mail.contact}",
+                  "matrix_id": "@liamthexpl0rer:${config.my.synapse.server_name}",
+                  "role": "m.role.admin"
+                }
+              ]
+            }';
+          '';
         };
       };
     };
@@ -185,8 +236,12 @@
     # Postgres Configuration
     services.postgresql = {
       enable = true;
-
-      ensureUsers = [{ name = "matrix-synapse"; ensureDBOwnership = true; }];
+      ensureUsers = [
+        {
+          name = "matrix-synapse";
+          ensureDBOwnership = true;
+        }
+      ];
       ensureDatabases = [ "matrix-synapse" ];
     };
 
@@ -206,48 +261,53 @@
     ];
 
     # Traefik Proxy
-    services.traefik.dynamicConfigOptions = {
-      http = {
+    services.traefik = {
+      enable = true;
+      dynamicConfigOptions.http = {
         middlewares = {
           strip-livekit-jwt.stripPrefix.prefixes = [ "/livekit/jwt" ];
           strip-livekit-sfu.stripPrefix.prefixes = [ "/livekit/sfu" ];
         };
 
         routers = {
+          # Synapse routers
           synapse-nginx = {
             service = "synapse-nginx";
             entrypoints = "websecure";
             rule = "Host(`${config.my.synapse.server_name}`)";
-            tls.certresolver = "letsencrypt";
           };
           synapse-server = {
             service = "synapse-server";
             entrypoints = "websecure";
             rule = "Host(`${config.my.synapse.domain}`)";
-            tls.certresolver = "letsencrypt";
           };
 
+          # MatrixRTC/Livekit routers
           synapse-livekit-jwt = {
             service = "synapse-livekit-jwt";
             entrypoints = "websecure";
             rule = "Host(`${config.my.synapse.domain}`) && PathPrefix(`/livekit/jwt`)";
             middlewares = [ "strip-livekit-jwt" ];
-            tls.certresolver = "letsencrypt";
           };
           synapse-livekit-sfu = {
             service = "synapse-livekit-sfu";
             entrypoints = "websecure";
             rule = "Host(`${config.my.synapse.domain}`) && PathPrefix(`/livekit/sfu`)";
             middlewares = [ "strip-livekit-sfu" ];
-            tls.certresolver = "letsencrypt";
           };
         };
-
         services = {
-          synapse-nginx.loadbalancer.servers = [{ url = "http://localhost:8888"; }];
-          synapse-server.loadbalancer.servers = [{ url = "http://localhost:8008"; }];
-          synapse-livekit-jwt.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.lk-jwt-service.port}"; }];
-          synapse-livekit-sfu.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.livekit.settings.port}"; }];
+          #Synapse services
+          synapse-nginx.loadbalancer.servers = [ { url = "http://localhost:8888"; } ];
+          synapse-server.loadbalancer.servers = [ { url = "http://localhost:8008"; } ];
+
+          # MatrixRTC/Livekit services
+          synapse-livekit-jwt.loadbalancer.servers = [
+            { url = "http://localhost:${toString config.services.lk-jwt-service.port}"; }
+          ];
+          synapse-livekit-sfu.loadbalancer.servers = [
+            { url = "http://localhost:${toString config.services.livekit.settings.port}"; }
+          ];
         };
       };
     };

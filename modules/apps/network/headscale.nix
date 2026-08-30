@@ -2,25 +2,63 @@
   flake.modules.nixos.headscale = { config, ... }: {
     # SOPS secrets
     sops.secrets = {
-      "headscale/oidc/client_secret" = { owner = "headscale"; };
-      "headscale/api_key" = { owner = "headscale"; };
-
-      "headplane/cookie_secret" = { owner = "headscale"; };
-      "headplane/oidc/client_secret" = { owner = "headscale"; };
-    };
-
-    # Variables
-    my = {
-      headscale.oidc = {
-        client_id = "46JBwN2cs2K3KwtcNzUBfsw6FBhpVY68PmMvuu10";
+      "headscale/oidc/client_secret" = {
+        owner = "headscale";
       };
-      headplane.oidc = {
-        client_id = "ANefj6QtO4yAZWJWt5DVphMqRKtB9MUTfHSVbQYR";
+      "headscale/oidc/client_secret_digest" = { };
+      "headscale/api_key" = {
+        owner = "headscale";
       };
+
+      "headplane/cookie_secret" = {
+        owner = "headscale";
+      };
+      "headplane/oidc/client_secret" = {
+        owner = "headscale";
+      };
+      "headplane/oidc/client_secret_digest" = { };
     };
 
     # Open required network ports
-    networking.firewall.allowedTCPPorts = [ 3478 50443 ];
+    networking.firewall.allowedTCPPorts = [
+      3478
+      50443
+    ];
+
+    # OIDC Configuration
+    services.authelia.instances.main.enable = true;
+    my.authelia.oidcClients = [
+      {
+        client_id = "headscale";
+        client_name = "Headscale";
+        client_secret = config.sops.placeholder."headscale/oidc/client_secret_digest";
+        public = false;
+        authorization_policy = "admin_only";
+        require_pkce = true;
+        pkce_challenge_method = "S256";
+        redirect_uris = [ "https://${config.my.headscale.domain}:8443/oidc/callback" ];
+        scopes = [
+          "openid"
+          "profile"
+          "email"
+        ];
+      }
+      {
+        client_id = "headplane";
+        client_name = "Headplane";
+        client_secret = config.sops.placeholder."headplane/oidc/client_secret_digest";
+        public = false;
+        authorization_policy = "admin_only";
+        require_pkce = true;
+        pkce_challenge_method = "S256";
+        redirect_uris = [ "https://${config.my.headplane.domain}/admin/oidc/callback" ];
+        scopes = [
+          "openid"
+          "profile"
+          "email"
+        ];
+      }
+    ];
 
     # Headscale
     services.headscale = {
@@ -28,6 +66,8 @@
       port = 8111;
 
       settings = {
+        server_url = "https://${config.my.headscale.domain}:8443";
+
         # File paths
         database.sqlite.path = "/var/lib/headscale/db.sqlite";
         derp.server.private_key_path = "/var/lib/headscale/derp_server_private.key";
@@ -53,8 +93,9 @@
 
         # OIDC configuration
         oidc = {
-          issuer = config.my.headscale.oidc.issuer;
-          client_id = config.my.headscale.oidc.client_id;
+          pkce.enabled = true;
+          issuer = "https://${config.my.authelia.domain}";
+          client_id = "headscale";
           client_secret_path = config.sops.secrets."headscale/oidc/client_secret".path;
         };
       };
@@ -70,8 +111,9 @@
 
         # OIDC configuration
         oidc = {
-          issuer = config.my.headplane.oidc.issuer;
-          client_id = config.my.headplane.oidc.client_id;
+          use_pkce = true;
+          issuer = "https://${config.my.authelia.domain}";
+          client_id = "headplane";
           client_secret_path = config.sops.secrets."headplane/oidc/client_secret".path;
           headscale_api_key_path = config.sops.secrets."headscale/api_key".path;
         };
@@ -79,25 +121,35 @@
     };
 
     # Traefik Proxy
-    services.traefik.dynamicConfigOptions = {
-      http = {
+    services.traefik = {
+      enable = true;
+      dynamicConfigOptions.http = {
         routers = {
+          # Headscale router
           headscale = {
             service = "headscale";
-            entrypoints = [ "websecure" ];
+            entrypoints = [ "websecure-8443" ];
             rule = "Host(`${config.my.headscale.domain}`)";
-            tls.certresolver = "letsencrypt";
           };
+
+          # Headplane router
           headplane = {
             service = "headplane";
             entrypoints = "websecure";
             rule = "Host(`${config.my.headplane.domain}`) && PathPrefix(`/admin`)";
-            tls.certresolver = "letsencrypt";
           };
         };
+        services = {
+          # Headscale service
+          headscale.loadbalancer.servers = [
+            { url = "http://localhost:${toString config.services.headscale.port}"; }
+          ];
 
-        services.headscale.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.headscale.port}"; }];
-        services.headplane.loadbalancer.servers = [{ url = "http://localhost:${toString config.services.headplane.settings.server.port}"; }];
+          # Headplane service
+          headplane.loadbalancer.servers = [
+            { url = "http://localhost:${toString config.services.headplane.settings.server.port}"; }
+          ];
+        };
       };
     };
   };
