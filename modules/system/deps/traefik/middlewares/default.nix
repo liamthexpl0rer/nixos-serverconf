@@ -15,7 +15,6 @@
           stsIncludeSubdomains = true;
           stsPreload = true;
           stsSeconds = 31536000;
-          customFrameOptionsValue = "SAMEORIGIN";
           customResponseHeaders = {
             Referrer-Policy = "strict-origin-when-cross-origin";
             Content-Security-Policy = "frame-ancestors 'self' https://*.${config.my.domain}";

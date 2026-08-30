@@ -9,3 +9,5 @@ result-*
 # Ignore IDEA files
 .idea
 
+# Ignore claude files
+/.claude/
