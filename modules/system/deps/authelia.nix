@@ -65,6 +65,12 @@
                 domain = config.my.domain;
                 authelia_url = "https://${config.my.authelia.domain}";
               }
+            ]
+            ++ lib.optionals (config.my.domain2 != null) [
+              {
+                domain = config.my.domain2;
+                authelia_url = "https://${config.my.authelia.domain2}";
+              }
             ];
             redis = {
               host = config.services.redis.servers.authelia.unixSocket;
@@ -125,8 +131,10 @@
                 policy = "two_factor";
                 subject = [ "group:admins" ];
               }
+            ]
+            ++ lib.optionals (config.my.domain2 != null) [
               {
-                domain = [ "*.l14mx.de" ];
+                domain = [ "*.${config.my.domain2}" ];
                 policy = "two_factor";
                 subject = [ "group:admins" ];
               }
@@ -188,10 +196,19 @@
       services.traefik.dynamicConfigOptions = {
         http = {
           # Authelia router
-          routers.authelia = {
-            service = "authelia";
-            entryPoints = [ "websecure" ];
-            rule = "Host(`${config.my.authelia.domain}`)";
+          routers = {
+            authelia = {
+              service = "authelia";
+              entryPoints = [ "websecure" ];
+              rule = "Host(`${config.my.authelia.domain}`)";
+            };
+          }
+          // lib.optionalAttrs (config.my.authelia.domain2 != null) {
+            authelia2 = {
+              service = "authelia";
+              entryPoints = [ "websecure" ];
+              rule = "Host(`${config.my.authelia.domain2}`)";
+            };
           };
 
           # Authelia service

@@ -1,9 +1,14 @@
 {
   flake.modules.nixos.base = { lib, config, ... }: {
     options.my = {
+      # Global domain options
       domain = lib.mkOption {
         type = lib.types.str;
-        default = "example.com";
+        default = null;
+      };
+      domain2 = lib.mkOption {
+        type = lib.types.str;
+        default = null;
       };
 
       # Global mail options
@@ -48,6 +53,10 @@
         type = lib.types.submodule {
           options = {
             domain = lib.mkOption { type = lib.types.str; };
+            domain2 = lib.mkOption {
+              type = lib.types.str;
+              default = null;
+            };
             oidcClients = lib.mkOption {
               type = lib.types.listOf (lib.types.attrsOf lib.types.anything);
               default = [ ];
@@ -156,6 +165,15 @@
         };
       };
 
+      # Send options
+      send = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
       # Nextcloud options
       nextcloud = lib.mkOption {
         type = lib.types.submodule {
@@ -195,9 +213,17 @@
 
     # Default options with reference
     config.my = {
+      # SMTP username
       mail.smtp.username = lib.mkDefault "${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}";
+
+      # Domains
       duplicati.domain = lib.mkDefault "backup.${config.my.domain}";
-      authelia.domain = lib.mkDefault "auth.${config.my.domain}";
+      authelia = {
+        domain = lib.mkDefault "auth.${config.my.domain}";
+        domain2 = lib.mkDefault (
+          if config.my.domain2 == null then null else "auth.${config.my.domain2}"
+        );
+      };
       keycloak.domain = lib.mkDefault "auth2.${config.my.domain}";
       headscale.domain = lib.mkDefault "headscale.${config.my.domain}";
       headplane.domain = lib.mkDefault "headplane.${config.my.domain}";
@@ -211,11 +237,13 @@
         p2p = lib.mkDefault "rad-p2p.${config.my.domain}";
       };
       vaultwarden.domain = lib.mkDefault "vault.${config.my.domain}";
+      send.domain = lib.mkDefault "send.${config.my.domain}";
       nextcloud.domain = lib.mkDefault "cloud.${config.my.domain}";
       onlyoffice.domain = lib.mkDefault "office.${config.my.domain}";
       owncast.domain = lib.mkDefault "live.${config.my.domain}";
       dockhand.domain = lib.mkDefault "dockhand.${config.my.domain}";
 
+      # OIDC Issuer
       synapse.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/matrix";
       headscale.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headscale/";
       headplane.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headplane/";

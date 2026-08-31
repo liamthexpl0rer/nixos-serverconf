@@ -21,6 +21,7 @@
       headscale
       synapse
       murmur
+      send
       #gitea-runner
 
       # --- NAK services ---
@@ -32,8 +33,10 @@
     my = {
       # SLD and subdomains
       domain = "liamthexpl0rer.de";
+      domain2 = "l14mx.de";
       synapse.server_name = "l14mx.de";
       synapse.domain = "chat.l14mx.de";
+      send.domain = "send.l14mx.de";
       nextcloud.domain = "nak-cloud.l14mx.de";
       onlyoffice.domain = "nak-office.l14mx.de";
       owncast.domain = "nak-live.l14mx.de";
