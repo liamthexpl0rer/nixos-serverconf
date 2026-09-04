@@ -19,9 +19,10 @@
       firewall-bunny
       vaultwarden
       headscale
-      synapse
       murmur
+      radicle-seed
       send
+      synapse
       #gitea-runner
 
       # --- NAK services ---

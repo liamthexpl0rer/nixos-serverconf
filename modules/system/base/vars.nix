@@ -220,9 +220,7 @@
       duplicati.domain = lib.mkDefault "backup.${config.my.domain}";
       authelia = {
         domain = lib.mkDefault "auth.${config.my.domain}";
-        domain2 = lib.mkDefault (
-          if config.my.domain2 == null then null else "auth.${config.my.domain2}"
-        );
+        domain2 = lib.mkDefault (if config.my.domain2 == null then null else "auth.${config.my.domain2}");
       };
       keycloak.domain = lib.mkDefault "auth2.${config.my.domain}";
       headscale.domain = lib.mkDefault "headscale.${config.my.domain}";
