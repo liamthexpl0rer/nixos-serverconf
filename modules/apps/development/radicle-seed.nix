@@ -33,6 +33,7 @@
           mode = "0400";
           path = "/var/lib/radicle/keys/radicle";
         };
+        "meilisearch/masterKey" = { };
       };
 
       # Install radicle-cli
@@ -83,6 +84,51 @@
           ];
           root = "${radicle-explorer}";
           locations."/".tryFiles = "$uri $uri/ /index.html";
+        };
+      };
+
+      # Configure radicle-search
+      services.meilisearch = {
+        enable = true;
+        masterKeyFile = config.sops.secrets."meilisearch/masterKey".path;
+      };
+      systemd.services = {
+        radicle-httpd = {
+          environment = {
+            RADICLE_SEARCH_URL = "http://localhost:${toString config.services.meilisearch.listenPort}";
+            RADICLE_SEARCH_INDEX_NAME = "repos";
+            RADICLE_SEARCH_TIMEOUT_MS = "500";
+          };
+          serviceConfig = {
+            LoadCredential = [ "meilikey:${config.sops.secrets."meilisearch/masterKey".path}" ];
+            ExecStart = lib.mkForce "${pkgs.writeShellScript "radicle-httpd-start" ''
+              set -euo pipefail
+              export RADICLE_SEARCH_KEY="$(cat "$CREDENTIALS_DIRECTORY/meilikey")"
+              exec ${pkgs.radicle-httpd}/bin/radicle-httpd --listen 127.0.0.1:${toString config.services.radicle.httpd.listenPort}
+            ''}";
+          };
+        };
+        radicle-search = {
+          after = [ "radicle-node.service" "meilisearch.service" ];
+          wants = [ "meilisearch.service" ];
+          requires = [ "radicle-node.service" ];
+          wantedBy = [ "multi-user.target" ];
+          environment = {
+            RAD_HOME = "/var/lib/radicle";
+            RADICLE_SEARCH_MEILI_URL = "http://localhost:${toString config.services.meilisearch.listenPort}";
+            RUST_LOG = "info";
+          };
+          script = ''
+            export RADICLE_SEARCH_MEILI_KEY="$(cat "$CREDENTIALS_DIRECTORY/meilikey")"
+            exec ${pkgs.radicle-httpd}/bin/radicle-search
+          '';
+          serviceConfig = {
+            User = "radicle";
+            Group = "radicle";
+            Restart = "on-failure";
+            RestartSec = 10;
+            LoadCredential = [ "meilikey:${config.sops.secrets."meilisearch/masterKey".path}" ];
+          };
         };
       };
 
