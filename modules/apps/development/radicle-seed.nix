@@ -50,21 +50,25 @@
       # Radicle seed configuration
       services.radicle = {
         enable = true;
-
         privateKey = config.sops.secrets."radicle/privatekey".path;
         publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPpRkypxnxBVuiDl10q9uKfaZUT+u+UFxNK2BE3wLtZm ${config.my.radicle.domains.p2p}";
-
         node = {
           listenPort = 8776;
           openFirewall = true;
         };
-
-        settings.node = {
-          alias = config.my.radicle.domains.p2p;
-          externalAddresses = [
-            "${config.my.radicle.domains.p2p}:${toString config.services.radicle.node.listenPort}"
-          ];
-          seedingPolicy.default = "block";
+        settings = {
+          node = {
+            alias = config.my.radicle.domains.p2p;
+            externalAddresses = [
+              "${config.my.radicle.domains.p2p}:${toString config.services.radicle.node.listenPort}"
+            ];
+            seedingPolicy.default = "block";
+          };
+          web = {
+            description = "Welcome to my radicle node! \nhttps://me.liamthexpl0rer.de";
+            avatarUrl = "https://me.liamthexpl0rer.de/assets/img/1_1758030489.jpg";
+            bannerUrl = "https://me.liamthexpl0rer.de/assets/img/background-img/1_1758032860.png";
+          };
         };
         httpd = {
           enable = true;
