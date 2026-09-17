@@ -55,7 +55,7 @@
     # Headscale
     services.headscale = {
       enable = true;
-      port = 8111;
+      port = 8181;
 
       settings = {
         server_url = "https://${config.my.headscale.domain}:8443";
