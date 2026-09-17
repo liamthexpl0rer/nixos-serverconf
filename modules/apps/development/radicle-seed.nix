@@ -1,6 +1,11 @@
 {
   flake.modules.nixos.radicle-seed =
-    { config, lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       radicleConfigFile = lib.pipe config.systemd.services.radicle-node.serviceConfig.BindReadOnlyPaths [
         lib.toList
@@ -113,7 +118,10 @@
           };
         };
         radicle-search = {
-          after = [ "radicle-node.service" "meilisearch.service" ];
+          after = [
+            "radicle-node.service"
+            "meilisearch.service"
+          ];
           wants = [ "meilisearch.service" ];
           requires = [ "radicle-node.service" ];
           wantedBy = [ "multi-user.target" ];

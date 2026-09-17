@@ -2,20 +2,12 @@
   flake.modules.nixos.headscale = { config, ... }: {
     # SOPS secrets
     sops.secrets = {
-      "headscale/oidc/client_secret" = {
-        owner = "headscale";
-      };
+      "headscale/oidc/client_secret".owner = "headscale";
       "headscale/oidc/client_secret_digest" = { };
-      "headscale/api_key" = {
-        owner = "headscale";
-      };
+      "headscale/api_key".owner = "headscale";
 
-      "headplane/cookie_secret" = {
-        owner = "headscale";
-      };
-      "headplane/oidc/client_secret" = {
-        owner = "headscale";
-      };
+      "headplane/cookie_secret".owner = "headscale";
+      "headplane/oidc/client_secret".owner = "headscale";
       "headplane/oidc/client_secret_digest" = { };
     };
 
