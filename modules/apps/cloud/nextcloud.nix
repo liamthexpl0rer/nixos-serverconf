@@ -189,6 +189,7 @@
         environmentFiles = [ config.sops.templates."nextcloud.env".path ];
         environment = {
           "NEXTCLOUD_ADMIN_USER" = "admin";
+          "NEXTCLOUD_INIT_HTACCESS" = "true";
           "NEXTCLOUD_TRUSTED_DOMAINS" = config.my.nextcloud.domain;
           "OVERWRITECLIURL" = "https://${config.my.nextcloud.domain}";
           "OVERWRITEHOST" = config.my.nextcloud.domain;
