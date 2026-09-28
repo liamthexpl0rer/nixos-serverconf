@@ -152,7 +152,7 @@
             radicle-api = {
               service = "radicle-api";
               entrypoints = [ "websecure" ];
-              rule = "Host(`${config.my.radicle.domains.web}`) && PathPrefix(`/api`)";
+              rule = "Host(`${config.my.radicle.domains.web}`) && (PathPrefix(`/api`) || PathPrefix(`/raw`) || PathRegexp(`^/[^/]+\\.git(/|$)`))";
               priority = 100;
             };
             radicle-explorer = {
