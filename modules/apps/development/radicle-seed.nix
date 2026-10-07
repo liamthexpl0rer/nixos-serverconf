@@ -43,7 +43,6 @@
 
       # Install radicle-cli
       environment.systemPackages = [ pkgs.radicle-node ];
-      nixpkgs.config.permittedInsecurePackages = [ "radicle-node-1.10.3" ];
 
       # Place the publicKey and configFile in the right folder
       systemd.tmpfiles.rules = [
