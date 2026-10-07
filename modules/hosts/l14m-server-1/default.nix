@@ -23,7 +23,6 @@
       radicle-seed
       send
       synapse
-      jitsi-meet
       #gitea-runner
 
       # --- NAK services ---
@@ -57,7 +56,6 @@
     # nixpkgs override
     nixpkgs.config.permittedInsecurePackages = [
       "radicle-node-1.10.3"
-      "jitsi-meet-1.0.8792"
     ];
 
     # Network configuration

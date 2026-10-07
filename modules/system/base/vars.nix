@@ -137,15 +137,6 @@
         };
       };
 
-      # Jitsi options
-      jitsi-meet = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
-
       # Murmur options
       murmur = lib.mkOption {
         type = lib.types.submodule {
@@ -220,7 +211,6 @@
         domain = lib.mkDefault "chat.${config.my.domain}";
         server_name = lib.mkDefault config.my.domain;
       };
-      jitsi-meet.domain = lib.mkDefault "meet.${config.my.domain}";
       murmur.domain = lib.mkDefault "voice.${config.my.domain}";
       radicle.domains = {
         web = lib.mkDefault "rad.${config.my.domain}";
