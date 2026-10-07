@@ -183,24 +183,6 @@
         };
       };
 
-      # Onlyoffice options
-      onlyoffice = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
-
-      # Owncast options
-      owncast = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
-
       # Dockhand options
       dockhand = lib.mkOption {
         type = lib.types.submodule {
@@ -237,8 +219,6 @@
       vaultwarden.domain = lib.mkDefault "vault.${config.my.domain}";
       send.domain = lib.mkDefault "send.${config.my.domain}";
       nextcloud.domain = lib.mkDefault "cloud.${config.my.domain}";
-      onlyoffice.domain = lib.mkDefault "office.${config.my.domain}";
-      owncast.domain = lib.mkDefault "live.${config.my.domain}";
       dockhand.domain = lib.mkDefault "dockhand.${config.my.domain}";
 
       # OIDC Issuer

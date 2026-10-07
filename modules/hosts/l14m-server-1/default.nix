@@ -39,8 +39,6 @@
       synapse.domain = "chat.l14mx.de";
       send.domain = "send.l14mx.de";
       nextcloud.domain = "nak-cloud.l14mx.de";
-      onlyoffice.domain = "nak-office.l14mx.de";
-      owncast.domain = "nak-live.l14mx.de";
 
       # Global mail variables
       mail = {
