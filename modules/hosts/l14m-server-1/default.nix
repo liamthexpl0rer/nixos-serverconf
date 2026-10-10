@@ -12,7 +12,6 @@
       # --- Core services ---
       vm-guest
       duplicati
-      dockhand
       crowdsec
 
       # --- Optional services ---

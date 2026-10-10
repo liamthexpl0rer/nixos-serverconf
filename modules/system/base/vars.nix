@@ -200,15 +200,6 @@
           };
         };
       };
-
-      # Dockhand options
-      dockhand = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
     };
 
     # Default options with reference
@@ -239,7 +230,6 @@
       vaultwarden.domain = lib.mkDefault "vault.${config.my.domain}";
       send.domain = lib.mkDefault "send.${config.my.domain}";
       nextcloud.domain = lib.mkDefault "cloud.${config.my.domain}";
-      dockhand.domain = lib.mkDefault "dockhand.${config.my.domain}";
 
       # OIDC Issuer
       synapse.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/matrix";
