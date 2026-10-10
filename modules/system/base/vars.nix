@@ -1,240 +1,103 @@
 {
-  flake.modules.nixos.base = { lib, config, ... }: {
-    options.my = {
-      # Global domain options
-      domain = lib.mkOption {
-        type = lib.types.str;
-        default = null;
-      };
-      domain2 = lib.mkOption {
-        type = lib.types.str;
-        default = null;
-      };
+  flake.modules.nixos.base = { lib, config, ... }:
+    let
+      inherit (lib) mkOption mkDefault types;
+      str = mkOption { type = types.str; };
+      int = mkOption { type = types.int; };
+    in
+    {
+      options.my = {
+        # Global domains
+        domain = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+        };
+        domain2 = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+        };
 
-      # Global mail options
-      mail = lib.mkOption {
-        default = null;
-        type = lib.types.nullOr (
-          lib.types.submodule {
-            options = {
-              contact = lib.mkOption {
-                type = lib.types.str;
-                default = "me@example.com";
-              };
-
-              # SMTP options
-              smtp = lib.mkOption {
-                type = lib.types.submodule {
-                  options = {
-                    username = lib.mkOption { type = lib.types.str; };
-                    from_address = lib.mkOption { type = lib.types.str; };
-                    from_domain = lib.mkOption { type = lib.types.str; };
-                    host = lib.mkOption { type = lib.types.str; };
-                    port = lib.mkOption { type = lib.types.int; };
-                  };
-                };
-              };
-            };
-          }
-        );
-      };
-
-      # Duplicati options
-      duplicati = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
+        # Mail
+        mail = {
+          contact = mkOption {
+            type = types.str;
+            default = "me@example.com";
+          };
+          smtp = {
+            username = str;
+            from_address = str;
+            from_domain = str;
+            host = str;
+            port = int;
           };
         };
-      };
 
-      # Authelia options
-      authelia = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-            domain2 = lib.mkOption {
-              type = lib.types.str;
-              default = null;
-            };
-            oidcClients = lib.mkOption {
-              type = lib.types.listOf (lib.types.attrsOf lib.types.anything);
-              default = [ ];
-            };
+        duplicati.domain = str;
+
+        authelia = {
+          domain = str;
+          domain2 = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+          };
+          oidcClients = mkOption {
+            type = types.listOf (types.attrsOf types.anything);
+            default = [ ];
           };
         };
+
+        headscale.domain = str;
+        headplane.domain = str;
+
+        synapse = {
+            domain = str;
+            server_name = str;
+            oidc.issuer = str;
+        };
+
+        linkstack.domain = str;
+        murmur.domain = str;
+
+        radicle.domains = {
+          web = str;
+          p2p = str;
+        };
+
+        vaultwarden.domain = str;
+        send.domain = str;
+        nextcloud.domain = str;
       };
 
-      # Keycloak options
-      keycloak = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
+      # Default options with reference
+      config.my = {
+        mail.smtp.username = mkDefault "${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}";
+
+        duplicati.domain = mkDefault "backup.${config.my.domain}";
+
+        authelia = {
+          domain = mkDefault "auth.${config.my.domain}";
+          domain2 = mkDefault (if config.my.domain2 == null then null else "auth.${config.my.domain2}");
         };
-      };
 
-      # Headscale options
-      headscale = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
+        headscale.domain = mkDefault "headscale.${config.my.domain}";
+        headplane.domain = mkDefault "headplane.${config.my.domain}";
 
-            # OIDC options
-            oidc = lib.mkOption {
-              type = lib.types.submodule {
-                options = {
-                  issuer = lib.mkOption { type = lib.types.str; };
-                  client_id = lib.mkOption {
-                    type = lib.types.str;
-                    default = null;
-                  };
-                };
-              };
-            };
-          };
+        synapse = {
+          domain = mkDefault "chat.${config.my.domain}";
+          server_name = mkDefault config.my.domain;
         };
-      };
 
-      # Headplane options
-      headplane = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
+        linkstack.domain = mkDefault "link.${config.my.domain}";
+        murmur.domain = mkDefault "voice.${config.my.domain}";
 
-            # OIDC options
-            oidc = lib.mkOption {
-              type = lib.types.submodule {
-                options = {
-                  issuer = lib.mkOption { type = lib.types.str; };
-                  client_id = lib.mkOption {
-                    type = lib.types.str;
-                    default = null;
-                  };
-                };
-              };
-            };
-          };
+        radicle.domains = {
+          web = mkDefault "rad.${config.my.domain}";
+          p2p = mkDefault "rad-p2p.${config.my.domain}";
         };
-      };
 
-      # Synapse options
-      synapse = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-            server_name = lib.mkOption { type = lib.types.str; };
-
-            # OIDC options
-            oidc = lib.mkOption {
-              type = lib.types.submodule {
-                options = {
-                  issuer = lib.mkOption { type = lib.types.str; };
-                };
-              };
-            };
-          };
-        };
-      };
-
-      # Linkstack options
-      linkstack = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
-
-      # Murmur options
-      murmur = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
-
-      # Radicle options
-      radicle.domains = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            web = lib.mkOption { type = lib.types.str; };
-            p2p = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
-
-      # Woodpecker options
-      woodpecker = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
-
-      # Vaultwarden options
-      vaultwarden = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
-
-      # Send options
-      send = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
-      };
-
-      # Nextcloud options
-      nextcloud = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            domain = lib.mkOption { type = lib.types.str; };
-          };
-        };
+        vaultwarden.domain = mkDefault "vault.${config.my.domain}";
+        send.domain = mkDefault "send.${config.my.domain}";
+        nextcloud.domain = mkDefault "cloud.${config.my.domain}";
       };
     };
-
-    # Default options with reference
-    config.my = {
-      # SMTP username
-      mail.smtp.username = lib.mkDefault "${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}";
-
-      # Domains
-      duplicati.domain = lib.mkDefault "backup.${config.my.domain}";
-      authelia = {
-        domain = lib.mkDefault "auth.${config.my.domain}";
-        domain2 = lib.mkDefault (if config.my.domain2 == null then null else "auth.${config.my.domain2}");
-      };
-      keycloak.domain = lib.mkDefault "auth2.${config.my.domain}";
-      headscale.domain = lib.mkDefault "headscale.${config.my.domain}";
-      headplane.domain = lib.mkDefault "headplane.${config.my.domain}";
-      synapse = {
-        domain = lib.mkDefault "chat.${config.my.domain}";
-        server_name = lib.mkDefault config.my.domain;
-      };
-      linkstack.domain = lib.mkDefault "link.${config.my.domain}";
-      murmur.domain = lib.mkDefault "voice.${config.my.domain}";
-      radicle.domains = {
-        web = lib.mkDefault "rad.${config.my.domain}";
-        p2p = lib.mkDefault "rad-p2p.${config.my.domain}";
-      };
-      woodpecker.domain = lib.mkDefault "ci.${config.my.domain}";
-      vaultwarden.domain = lib.mkDefault "vault.${config.my.domain}";
-      send.domain = lib.mkDefault "send.${config.my.domain}";
-      nextcloud.domain = lib.mkDefault "cloud.${config.my.domain}";
-
-      # OIDC Issuer
-      synapse.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/matrix";
-      headscale.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headscale/";
-      headplane.oidc.issuer = lib.mkDefault "https://${config.my.authentik.domain}/application/o/headplane/";
-    };
-  };
 }
