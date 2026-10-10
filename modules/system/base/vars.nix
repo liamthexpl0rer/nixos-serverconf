@@ -1,5 +1,6 @@
 {
-  flake.modules.nixos.base = { lib, config, ... }:
+  flake.modules.nixos.base =
+    { lib, config, ... }:
     let
       inherit (lib) mkOption mkDefault types;
       str = mkOption { type = types.str; };
@@ -50,9 +51,9 @@
         headplane.domain = str;
 
         synapse = {
-            domain = str;
-            server_name = str;
-            oidc.issuer = str;
+          domain = str;
+          server_name = str;
+          oidc.issuer = str;
         };
 
         linkstack.domain = str;

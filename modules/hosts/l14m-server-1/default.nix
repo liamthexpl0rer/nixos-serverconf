@@ -1,6 +1,6 @@
 { config, pkgs, ... }: {
 
-  flake.modules.nixos."hosts/l14m-server-1" = { pkgs, ... }: {
+  flake.modules.nixos."hosts/l14m-server-1" = { lib, pkgs, ... }: {
     imports = [
       # Include the results of the hardware scan.
       ./_hardware-configuration.nix
@@ -13,6 +13,7 @@
       vm-guest
       duplicati
       crowdsec
+      netdata
 
       # --- Optional services ---
       firewall-bunny
