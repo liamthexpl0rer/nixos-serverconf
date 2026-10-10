@@ -23,10 +23,8 @@
       radicle-seed
       send
       synapse
-      #gitea-runner
-
-      # --- NAK services ---
       nextcloud
+      linkstack
     ]);
 
     # Service configuration
@@ -36,6 +34,7 @@
       domain2 = "l14mx.de";
       synapse.server_name = "l14mx.de";
       synapse.domain = "chat.l14mx.de";
+      linkstack.domain = "me.liamthexpl0rer.de";
       send.domain = "send.l14mx.de";
       nextcloud.domain = "nak-cloud.l14mx.de";
 

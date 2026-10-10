@@ -137,6 +137,15 @@
         };
       };
 
+      # Linkstack options
+      linkstack = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
       # Murmur options
       murmur = lib.mkOption {
         type = lib.types.submodule {
@@ -152,6 +161,15 @@
           options = {
             web = lib.mkOption { type = lib.types.str; };
             p2p = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
+      # Woodpecker options
+      woodpecker = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            domain = lib.mkOption { type = lib.types.str; };
           };
         };
       };
@@ -211,11 +229,13 @@
         domain = lib.mkDefault "chat.${config.my.domain}";
         server_name = lib.mkDefault config.my.domain;
       };
+      linkstack.domain = lib.mkDefault "link.${config.my.domain}";
       murmur.domain = lib.mkDefault "voice.${config.my.domain}";
       radicle.domains = {
         web = lib.mkDefault "rad.${config.my.domain}";
         p2p = lib.mkDefault "rad-p2p.${config.my.domain}";
       };
+      woodpecker.domain = lib.mkDefault "ci.${config.my.domain}";
       vaultwarden.domain = lib.mkDefault "vault.${config.my.domain}";
       send.domain = lib.mkDefault "send.${config.my.domain}";
       nextcloud.domain = lib.mkDefault "cloud.${config.my.domain}";
