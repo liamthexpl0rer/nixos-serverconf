@@ -18,7 +18,7 @@ loki.source.journal "read" {
 
   labels = {
     job  = "systemd-journal",
-    host = "l14m-server-1",
+    instance = constants.hostname,
   }
 }
 

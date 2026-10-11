@@ -4,19 +4,25 @@
   "metadata": {
     "name": "systemd-journal",
     "namespace": "default",
-    "uid": "c0659e6d-dbf9-4144-a2a3-9a4821a91cbe",
-    "resourceVersion": "1791728287441966",
-    "generation": 12,
-    "creationTimestamp": "2026-10-11T12:57:45Z",
+    "uid": "5a20f97e-a5af-493a-ab40-40abc1b533d3",
+    "resourceVersion": "1791746224704212",
+    "generation": 3,
+    "creationTimestamp": "2026-10-11T19:11:52Z",
     "labels": {
-      "grafana.app/deprecatedInternalID": "1582583286530048"
+      "grafana.app/deprecatedInternalID": "1676733469057024"
     },
     "annotations": {
-      "grafana.app/createdBy": "user:bg0weopbnnc3ka",
+      "grafana.app/createdBy": "access-policy:service",
       "grafana.app/folder": "",
+      "grafana.app/managedBy": "classic-file-provisioning",
+      "grafana.app/managerAllowsEdits": "true",
+      "grafana.app/managerId": "default",
       "grafana.app/saved-from-ui": "Grafana v13.0.9 (NA)",
-      "grafana.app/updatedBy": "user:bg0weopbnnc3ka",
-      "grafana.app/updatedTimestamp": "2026-10-11T14:18:07Z"
+      "grafana.app/sourceChecksum": "8bfcc3bb37a8a771a62b645249bc6219",
+      "grafana.app/sourcePath": "/nix/store/yms8clj1a31c4lybliqjlmqii1jwn15s-_dashboards/systemd-journal.json",
+      "grafana.app/sourceTimestamp": "1000",
+      "grafana.app/updatedBy": "user:bg0x09lu9we0wb",
+      "grafana.app/updatedTimestamp": "2026-10-11T19:17:04Z"
     }
   },
   "spec": {
@@ -49,7 +55,7 @@
         "spec": {
           "id": 2,
           "title": "DEBUG Logs",
-          "description": "Anzahl der DEBUG Lognachrichten",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -132,7 +138,7 @@
         "spec": {
           "id": 3,
           "title": "INFO Logs",
-          "description": "Anzahl der INFO Lognachrichten",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -214,7 +220,7 @@
         "spec": {
           "id": 4,
           "title": "WARN Logs",
-          "description": "Anzahl der WARN Lognachrichten",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -296,7 +302,7 @@
         "spec": {
           "id": 5,
           "title": "ERROR Logs",
-          "description": "Anzahl der ERROR Lognachrichten",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -478,7 +484,7 @@
                       "spec": {
                         "direction": "backward",
                         "editorMode": "code",
-                        "expr": "sum by (priority) (count_over_time({job=\"systemd-journal\", host=~\"$host\", unit=~\"$unit\", priority=~\".+\"} |~ \"(?i)$search\" [$__auto]))",
+                        "expr": "sum by (priority) (count_over_time({job=\"systemd-journal\", instance=~\"$instance\", unit=~\"$unit\", priority=~\".+\"} |~ \"(?i)$search\" [$__auto]))",
                         "legendFormat": "{{priority}}",
                         "queryType": "range",
                         "step": "3m"
@@ -646,7 +652,7 @@
                       "spec": {
                         "direction": "backward",
                         "editorMode": "builder",
-                        "expr": "{job=\"systemd-journal\", host=~\"$host\", unit=~\"$unit\", priority=~\"$priority\"} |~ \"(?i)$search\" | line_format \"{{.host}}  {{.unit}}  {{__line__}}\"",
+                        "expr": "{job=\"systemd-journal\", instance=~\"$instance\", unit=~\"$unit\", priority=~\"$priority\"} |~ \"(?i)$search\" | line_format \"{{.instance}}  {{.unit}}  {{__line__}}\"",
                         "queryType": "range"
                       }
                     },
@@ -792,13 +798,13 @@
     "tags": [
       "loki",
       "logs",
-      "promtail"
+      "systemd"
     ],
     "timeSettings": {
       "timezone": "browser",
       "from": "now-6h",
       "to": "now",
-      "autoRefresh": "",
+      "autoRefresh": "30s",
       "autoRefreshIntervals": [
         "5s",
         "10s",
@@ -815,17 +821,17 @@
       "weekStart": "monday",
       "fiscalYearStartMonth": 0
     },
-    "title": "Logs",
+    "title": "Systemd Logs",
     "variables": [
       {
         "kind": "QueryVariable",
         "spec": {
-          "name": "host",
+          "name": "instance",
           "current": {
             "text": "All",
             "value": "$__all"
           },
-          "label": "host",
+          "label": "instance",
           "hide": "dontHide",
           "refresh": "onTimeRangeChanged",
           "skipUrlSync": false,
@@ -837,7 +843,7 @@
               "name": "P8E80F9AEF21F6940"
             },
             "spec": {
-              "label": "host",
+              "label": "instance",
               "refId": "LokiVariableQueryEditor-VariableQuery",
               "stream": "{job=\"systemd-journal\"}",
               "type": 1
@@ -876,7 +882,7 @@
             "spec": {
               "label": "unit",
               "refId": "LokiVariableQueryEditor-VariableQuery",
-              "stream": "{job=\"systemd-journal\", host=~\"$host\"}",
+              "stream": "{job=\"systemd-journal\", instance=~\"$instance\"}",
               "type": 1
             }
           },
@@ -917,7 +923,7 @@
             "spec": {
               "label": "priority",
               "refId": "LokiVariableQueryEditor-VariableQuery",
-              "stream": "{job=\"systemd-journal\", host=~\"$host\", unit=~\"$unit\"}",
+              "stream": "{job=\"systemd-journal\", instance=~\"$instance\", unit=~\"$unit\"}",
               "type": 1
             }
           },

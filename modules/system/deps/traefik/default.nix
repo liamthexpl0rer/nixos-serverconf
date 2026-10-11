@@ -51,10 +51,7 @@
       # Static Configuration
       staticConfigOptions = {
         global.sendAnonymousUsage = false;
-        log = {
-          level = "INFO";
-          filePath = "${config.services.traefik.dataDir}/traefik.log";
-        };
+        log.level = "INFO";
         accessLog.filePath = "/var/log/traefik/access.log";
 
         # Plugins

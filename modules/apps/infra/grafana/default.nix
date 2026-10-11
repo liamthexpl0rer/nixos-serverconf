@@ -17,10 +17,10 @@
           "grafana/secret_key" = {
             owner = user;
           };
-          "grafana/client_secret" = {
+          "grafana/oidc/client_secret" = {
             owner = user;
           };
-          "grafana/client_secret_digest" = { };
+          "grafana/oidc/client_secret_digest" = { };
         };
       };
 
@@ -40,6 +40,7 @@
             "openid"
             "profile"
             "email"
+            "groups"
           ];
         }
       ];
@@ -52,7 +53,7 @@
           analytics.reporting_enabled = false;
           security.secret_key = "$__file{${config.sops.secrets."grafana/secret_key".path}}";
           server = {
-            domain = config.my.grafana.domain;
+            root_url = "https://${config.my.grafana.domain}/";
             http_port = 3001;
           };
 
@@ -72,10 +73,11 @@
 
           "auth.generic_oauth" = {
             enabled = true;
-            name = "Single Sign-On";
+            name = "SSO";
             allow_sign_up = true;
+            skip_org_role_sync = true;
             client_id = "grafana";
-            client_secret = "$__file{${config.sops.secrets."grafana/client_secret".path}}";
+            client_secret = "$__file{${config.sops.secrets."grafana/oidc/client_secret".path}}";
             scopes = "openid email profile groups";
             auth_url = "https://${config.my.authelia.domain}/api/oidc/authorization";
             token_url = "https://${config.my.authelia.domain}/api/oidc/token";
@@ -145,6 +147,7 @@
             static_configs = [
               {
                 targets = [ "127.0.0.1:${toString config.services.prometheus.exporters.node.port}" ];
+                labels.instance = config.networking.hostName;
               }
             ];
           }
