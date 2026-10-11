@@ -34,6 +34,7 @@
         };
 
         duplicati.domain = str;
+        grafana.domain = str;
 
         authelia = {
           domain = str;
@@ -74,6 +75,7 @@
         mail.smtp.username = mkDefault "${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}";
 
         duplicati.domain = mkDefault "backup.${config.my.domain}";
+        grafana.domain = mkDefault "grafana.${config.my.domain}";
 
         authelia = {
           domain = mkDefault "auth.${config.my.domain}";

@@ -19,7 +19,6 @@
       };
     };
 
-    systemd.services.netdata.serviceConfig.EnvironmentFile =
-      config.sops.templates."netdata.env".path;
+    systemd.services.netdata.serviceConfig.EnvironmentFile = config.sops.templates."netdata.env".path;
   };
 }

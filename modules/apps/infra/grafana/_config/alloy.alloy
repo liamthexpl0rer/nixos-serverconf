@@ -1,0 +1,29 @@
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+  rule {
+   source_labels = ["__journal_priority_keyword"]
+   target_label  = "priority"
+ }
+}
+
+loki.source.journal "read" {
+  max_age       = "12h"
+  relabel_rules = loki.relabel.journal.rules
+  forward_to    = [loki.write.local.receiver]
+
+  labels = {
+    job  = "systemd-journal",
+    host = "l14m-server-1",
+  }
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://127.0.0.1:3100/loki/api/v1/push"
+  }
+}
