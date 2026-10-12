@@ -1,14 +1,22 @@
 // SECTION
 // Endpoints
-loki.write "local" {
+loki.write "default" {
   endpoint {
-    url = "http://127.0.0.1:3100/loki/api/v1/push"
+    url = sys.env("loki_url")
+    basic_auth {
+      username = sys.env("loki_username")
+      password = sys.env("loki_password")
+    }
   }
 }
 
-prometheus.remote_write "local" {
+prometheus.remote_write "default" {
   endpoint {
-    url = "http://127.0.0.1:9001/api/v1/write"
+    url = sys.env("prometheus_url")
+    basic_auth {
+      username = sys.env("prometheus_username")
+      password = sys.env("prometheus_password")
+    }
   }
 }
 
@@ -17,7 +25,7 @@ prometheus.remote_write "local" {
 loki.source.journal "read" {
   max_age       = "24h"
   relabel_rules = loki.relabel.journal.rules
-  forward_to    = [loki.write.local.receiver]
+  forward_to    = [loki.write.default.receiver]
 
   labels = {
     job  = "systemd-journal",
@@ -33,14 +41,33 @@ loki.relabel "journal" {
     target_label  = "unit"
   }
   rule {
-   source_labels = ["__journal_priority_keyword"]
-   target_label  = "priority"
- }
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "priority"
+  }
+  rule {
+    source_labels = ["__journal_syslog_facility"]
+    target_label  = "facility"
+  }
+  rule {
+    source_labels = ["__journal__hostname"]
+    target_label  = "hostname"
+  }
+}
+
+loki.process "journal" {
+    forward_to = [loki.write.default.receiver]
+
+    stage.regex {
+        expression = `level=(?P<level>\w+)`
+    }
+    stage.labels {
+        values = { level = "" }
+    }
 }
 
 loki.source.file "logfiles" {
   targets    = local.file_match.logfiles.targets
-  forward_to = [loki.write.local.receiver]
+  forward_to = [loki.write.default.receiver]
 }
 
 local.file_match "logfiles" {
@@ -85,5 +112,5 @@ prometheus.exporter.unix "metrics" {
 prometheus.scrape "metrics" {
 scrape_interval = "15s"
   targets    = discovery.relabel.metrics.output
-  forward_to = [prometheus.remote_write.local.receiver]
+  forward_to = [prometheus.remote_write.default.receiver]
 }

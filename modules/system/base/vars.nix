@@ -35,6 +35,8 @@
 
         duplicati.domain = str;
         grafana.domain = str;
+        loki.domain = str;
+        prometheus.domain = str;
 
         authelia = {
           domain = str;
@@ -76,6 +78,8 @@
 
         duplicati.domain = mkDefault "backup.${config.my.domain}";
         grafana.domain = mkDefault "grafana.${config.my.domain}";
+        loki.domain = mkDefault "loki.${config.my.domain}";
+        prometheus.domain = mkDefault "prometheus.${config.my.domain}";
 
         authelia = {
           domain = mkDefault "auth.${config.my.domain}";

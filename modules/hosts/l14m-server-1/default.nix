@@ -13,10 +13,8 @@
       vm-guest
       duplicati
       crowdsec
-      grafana
-
-      # Should be removed, if grafana is working
-      netdata
+      monitoring
+      alloy
 
       # --- Optional services ---
       firewall-bunny

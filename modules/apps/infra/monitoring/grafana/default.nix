@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.grafana =
+  flake.modules.nixos.monitoring =
     { config, pkgs, ... }:
     let
       user = "grafana";
@@ -116,26 +116,6 @@
             }
           ];
         };
-      };
-
-      # Loki
-      services.loki = {
-        enable = true;
-        configFile = ./_config/loki-config.yaml;
-      };
-
-      # Alloy
-      services.alloy = {
-        enable = true;
-        configPath = ./_config/config.alloy;
-      };
-
-      # Prometheus
-      services.prometheus = {
-        enable = true;
-        port = 9001;
-
-        extraFlags = [ "--web.enable-remote-write-receiver" ];
       };
 
       # Postgres Configuration
