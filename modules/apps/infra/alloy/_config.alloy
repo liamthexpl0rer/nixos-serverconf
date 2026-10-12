@@ -25,7 +25,7 @@ prometheus.remote_write "default" {
 loki.source.journal "read" {
   max_age       = "24h"
   relabel_rules = loki.relabel.journal.rules
-  forward_to    = [loki.write.default.receiver]
+  forward_to    = [loki.process.journal.receiver]
 
   labels = {
     job  = "systemd-journal",
@@ -39,6 +39,10 @@ loki.relabel "journal" {
   rule {
     source_labels = ["__journal__systemd_unit"]
     target_label  = "unit"
+  }
+  rule {
+    source_labels = ["__journal__transport"]
+    target_label  = "transport"
   }
   rule {
     source_labels = ["__journal_priority_keyword"]
@@ -57,11 +61,51 @@ loki.relabel "journal" {
 loki.process "journal" {
     forward_to = [loki.write.default.receiver]
 
-    stage.regex {
-        expression = `level=(?P<level>\w+)`
+    stage.match {
+      selector = "{unit=\"crowdsec.service\"}"
+
+      stage.regex {
+        expression = `level=(?P<priority>\w+)`
+      }
+      stage.template {
+        source   = "priority"
+        template = `
+          {{- if eq .priority "PNC" -}}emerg
+          {{- else if eq .priority "FTL" -}}crit
+          {{- else if eq .priority "ERR" -}}err
+          {{- else if eq .priority "WRN" -}}warning
+          {{- else if eq .priority "INF" -}}info
+          {{- else if eq .priority "DBG" -}}debug
+          {{- else if eq .priority "TRC" -}}debug
+          {{- else -}}{{ .priority }}
+          {{- end -}}`
+      }
+
+      stage.labels {
+          values = { priority = "" }
+      }
     }
-    stage.labels {
-        values = { level = "" }
+
+    stage.match {
+      selector = "{unit=\"traefik.service\"}"
+
+      stage.regex {
+        expression = "^S+s+(?P<priority>TRC|DBG|INF|WRN|ERR|FTL|PNC)"
+      }
+      stage.template {
+        source   = "priority"
+        template = `
+          {{- if eq .priority "PNC" -}}emerg
+          {{- else if eq .priority "fatal" -}}crit
+          {{- else if eq .priority "error" -}}err
+          {{- else if eq .priority "trace" -}}debug
+          {{- else -}}{{ .priority }}
+          {{- end -}}`
+      }
+
+      stage.labels {
+          values = { priority = "" }
+      }
     }
 }
 
