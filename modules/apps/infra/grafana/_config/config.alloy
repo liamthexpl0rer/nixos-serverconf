@@ -1,0 +1,89 @@
+// SECTION
+// Endpoints
+loki.write "local" {
+  endpoint {
+    url = "http://127.0.0.1:3100/loki/api/v1/push"
+  }
+}
+
+prometheus.remote_write "local" {
+  endpoint {
+    url = "http://127.0.0.1:9001/api/v1/write"
+  }
+}
+
+// SECTION
+// System Logs & Journal
+loki.source.journal "read" {
+  max_age       = "24h"
+  relabel_rules = loki.relabel.journal.rules
+  forward_to    = [loki.write.local.receiver]
+
+  labels = {
+    job  = "systemd-journal",
+    instance = constants.hostname,
+  }
+}
+
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+  rule {
+   source_labels = ["__journal_priority_keyword"]
+   target_label  = "priority"
+ }
+}
+
+loki.source.file "logfiles" {
+  targets    = local.file_match.logfiles.targets
+  forward_to = [loki.write.local.receiver]
+}
+
+local.file_match "logfiles" {
+  path_targets = [{
+    __address__ = "localhost",
+    __path__    = "/var/log/traefik/access.log",
+    instance    = constants.hostname,
+    job         = "traefik-accesslog",
+  }]
+}
+
+// SECTION
+// System Metrics
+discovery.relabel "metrics" {
+  targets = prometheus.exporter.unix.metrics.targets
+  rule {
+    target_label = "instance"
+    replacement  = constants.hostname
+  }
+  rule {
+    target_label = "job"
+    replacement = "system-metrics"
+  }
+}
+
+prometheus.exporter.unix "metrics" {
+  disable_collectors = ["ipvs", "btrfs", "infiniband", "xfs", "zfs"]
+  enable_collectors = ["meminfo", "systemd"]
+  filesystem {
+    fs_types_exclude     = "^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|tmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs)$"
+    mount_points_exclude = "^/(dev|proc|run/credentials/.+|sys|var/lib/docker/.+)($|/)"
+    mount_timeout        = "5s"
+  }
+  netclass {
+    ignored_devices = "^(veth.*|cali.*|[a-f0-9]{15})$"
+  }
+  netdev {
+    device_exclude = "^(veth.*|cali.*|[a-f0-9]{15})$"
+  }
+}
+
+prometheus.scrape "metrics" {
+scrape_interval = "15s"
+  targets    = discovery.relabel.metrics.output
+  forward_to = [prometheus.remote_write.local.receiver]
+}
