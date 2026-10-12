@@ -4,12 +4,12 @@
   "metadata": {
     "name": "lmzfncn",
     "namespace": "default",
-    "uid": "d585093c-4ed1-43b9-9029-a601a9a57f49",
-    "resourceVersion": "1791746938176709",
-    "generation": 8,
-    "creationTimestamp": "2026-10-11T19:20:05Z",
+    "uid": "acd22f27-b658-410d-a4c9-a2b3acd73141",
+    "resourceVersion": "1791821608496834",
+    "generation": 3,
+    "creationTimestamp": "2026-10-11T19:33:21Z",
     "labels": {
-      "grafana.app/deprecatedInternalID": "1678801951043584"
+      "grafana.app/deprecatedInternalID": "1682138653130752"
     },
     "annotations": {
       "grafana.app/createdBy": "access-policy:service",
@@ -18,11 +18,11 @@
       "grafana.app/managerAllowsEdits": "true",
       "grafana.app/managerId": "default",
       "grafana.app/saved-from-ui": "Grafana v13.0.9 (NA)",
-      "grafana.app/sourceChecksum": "87217fc70baed1d066499bdb3bf52a39",
-      "grafana.app/sourcePath": "/nix/store/1565rc9gd5pzlgxr7v93vc7mrs0vl9ay-_dashboards/systemd-service.json",
+      "grafana.app/sourceChecksum": "8b2d6f4dac83b9d4c50fbbf3f6d58e59",
+      "grafana.app/sourcePath": "/nix/store/4lrhqdi7fyskswswmcrmnmbs88ysw3ag-_dashboards/systemd-service.json",
       "grafana.app/sourceTimestamp": "1000",
       "grafana.app/updatedBy": "user:bg0x09lu9we0wb",
-      "grafana.app/updatedTimestamp": "2026-10-11T19:28:58Z"
+      "grafana.app/updatedTimestamp": "2026-10-12T16:13:28Z"
     }
   },
   "spec": {
@@ -407,7 +407,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "  (node_systemd_unit_state{state=\"failed\",instance=~\"$instance\"}       == 1) * 0\nor (node_systemd_unit_state{state=\"activating\",instance=~\"$instance\"}   == 1) * 0 + 1\nor (node_systemd_unit_state{state=\"deactivating\",instance=~\"$instance\"} == 1) * 0 + 2\nor (node_systemd_unit_state{state=\"active\",instance=~\"$instance\"}       == 1) * 0 + 3\nor (node_systemd_unit_state{state=\"inactive\",instance=~\"$instance\"}     == 1) * 0 + 4\nor (node_systemd_unit_state{instance=~\"$instance\"} == 1) * 0 + 5",
+                        "expr": "  (node_systemd_unit_state{state=\"failed\",instance=~\"$instance\"}       == 1) * 0\nor (node_systemd_unit_state{state=\"activating\",instance=~\"$instance\"}   == 1) * 0 + 1\nor (node_systemd_unit_state{state=\"deactivating\",instance=~\"$instance\"} == 1) * 0 + 2\nor (node_systemd_unit_state{state=\"inactive\",instance=~\"$instance\"}     == 1) * 0 + 3\nor (node_systemd_unit_state{state=\"active\",instance=~\"$instance\"}       == 1) * 0 + 4\nor (node_systemd_unit_state{instance=~\"$instance\"} == 1) * 0 + 5",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{name}}",
@@ -692,7 +692,7 @@
     ],
     "timeSettings": {
       "timezone": "browser",
-      "from": "now-6h",
+      "from": "now-10s",
       "to": "now",
       "autoRefresh": "10s",
       "autoRefreshIntervals": [
