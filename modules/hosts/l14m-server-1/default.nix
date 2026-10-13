@@ -58,6 +58,9 @@
       "radicle-node-1.10.3"
     ];
 
+    # Disable browsable documentation
+    documentation.nixos.enable = false;
+
     # Network configuration
     networking = {
       # DNS Servers
