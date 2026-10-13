@@ -13,7 +13,7 @@
         "services/security/crowdsec-firewall-bouncer.nix"
       ];
       imports = [
-        "${inputs.nixpkgs-crowdsec}/nixos/modules/services/security/crowdsec.nix"
+        "${inputs.nixpkgs-crowdsec}/nixos/modules/services/security/crowdsec/default.nix"
         "${inputs.nixpkgs-crowdsec}/nixos/modules/services/security/crowdsec-firewall-bouncer.nix"
       ];
 

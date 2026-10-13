@@ -74,11 +74,11 @@
     },
     "nixpkgs-crowdsec": {
       "locked": {
-        "lastModified": 1786455457,
-        "narHash": "sha256-/d+GVd5R3bVG2lv2UvvAzSqjwk0zy2nKtT4ax7m529A=",
+        "lastModified": 1791236361,
+        "narHash": "sha256-x9RLc2knBJX1XwPaQM64KYw/ydwB0bMPLaeQeosmSn8=",
         "owner": "TornaxO7",
         "repo": "nixpkgs",
-        "rev": "b471c3e0f11792ba1e968df28f054e2bcd8cf6ba",
+        "rev": "a0b9abad9fc7398082113a4dbb072aeb5dd9ff56",
         "type": "github"
       },
       "original": {
