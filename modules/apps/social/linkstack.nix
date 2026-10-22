@@ -19,7 +19,7 @@
 
       # Linkstack container
       virtualisation.oci-containers.containers."linkstack" = {
-        image = "linkstackorg/linkstack@sha256:89cca28afb46975512489837c0f81ca881072f67b11baeb57da1187d1e3ce2b4";
+        image = "linkstackorg/linkstack@sha256:2920f70e15ae01a9d943cc90b96fc6198f6ac79260491deabf96103c42d49357";
         environment = {
           "TZ" = "Europe/Berlin";
           "SERVER_ADMIN" = config.my.mail.contact;

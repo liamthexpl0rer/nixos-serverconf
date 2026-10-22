@@ -24,12 +24,11 @@
       radicle-seed
       send
       synapse
+      linkstack
       
       # Disabling because of unpatched PHP vulns (CVE-2026-109618 & CVE-2026-109619)
       # https://github.com/nextcloud/docker/issues/2605
-      # https://github.com/LinkStackOrg/linkstack-docker/issues/170
       #nextcloud
-      #linkstack
     ]);
 
     # Service configuration
