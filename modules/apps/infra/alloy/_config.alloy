@@ -62,10 +62,10 @@ loki.process "journal" {
     forward_to = [loki.write.default.receiver]
 
     stage.match {
-      selector = "{unit=\"crowdsec.service\"}"
+      selector = "{unit=\"traefik.service\"}"
 
       stage.regex {
-        expression = `level=(?P<priority>\w+)`
+        expression = "^S+s+(?P<priority>TRC|DBG|INF|WRN|ERR|FTL|PNC)"
       }
       stage.template {
         source   = "priority"
@@ -87,10 +87,10 @@ loki.process "journal" {
     }
 
     stage.match {
-      selector = "{unit=\"traefik.service\"}"
+      selector = "{unit=\"crowdsec.service\"}"
 
       stage.regex {
-        expression = "^S+s+(?P<priority>TRC|DBG|INF|WRN|ERR|FTL|PNC)"
+        expression = `level=(?P<priority>\w+)`
       }
       stage.template {
         source   = "priority"
@@ -98,6 +98,7 @@ loki.process "journal" {
           {{- if eq .priority "PNC" -}}emerg
           {{- else if eq .priority "fatal" -}}crit
           {{- else if eq .priority "error" -}}err
+          {{- else if eq .priority "info" -}}info
           {{- else if eq .priority "trace" -}}debug
           {{- else -}}{{ .priority }}
           {{- end -}}`
