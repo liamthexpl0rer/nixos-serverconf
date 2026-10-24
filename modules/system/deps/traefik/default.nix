@@ -60,6 +60,9 @@
           insecure = true;
         };
 
+        # Metrics
+        metrics.prometheus = { };
+
         # Plugins
         experimental.plugins.crowdsec-bouncer = {
           moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
