@@ -54,6 +54,12 @@
         log.level = "INFO";
         accessLog.filePath = "/var/log/traefik/access.log";
 
+        # API & Dashboard
+        api = {
+          dashboard = false;
+          insecure = true;
+        };
+
         # Plugins
         experimental.plugins.crowdsec-bouncer = {
           moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";

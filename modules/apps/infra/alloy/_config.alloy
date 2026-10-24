@@ -158,3 +158,22 @@ scrape_interval = "15s"
   targets    = discovery.relabel.metrics.output
   forward_to = [prometheus.remote_write.default.receiver]
 }
+
+// SECTION
+// Traefik Metrics
+discovery.relabel "metrics_integrations_integrations_traefik" {
+	targets = [{
+		__address__ = "localhost:8080",
+	}]
+
+	rule {
+		target_label = "instance"
+		replacement  = constants.hostname
+	}
+}
+
+prometheus.scrape "metrics_integrations_integrations_traefik" {
+	targets    = discovery.relabel.metrics_integrations_integrations_traefik.output
+	forward_to = [prometheus.remote_write.default.receiver]
+	job_name   = "integrations/traefik"
+}
