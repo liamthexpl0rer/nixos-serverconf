@@ -28,6 +28,12 @@
           chunk_retain_period = "30s";
         };
 
+        compactor = {
+          working_directory = "/var/lib/loki/compactor";
+          retention_enabled = true;
+          delete_request_store = "filesystem";
+        };
+
         schema_config.configs = [
           {
             from = "2026-10-11";
@@ -52,7 +58,7 @@
         limits_config = {
           reject_old_samples = true;
           reject_old_samples_max_age = "168h";
-          retention_period = "0s";
+          retention_period = "30d";
         };
         ruler.alertmanager_url = "http://127.0.0.1:9093";
       };
