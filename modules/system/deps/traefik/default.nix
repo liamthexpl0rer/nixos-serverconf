@@ -43,6 +43,16 @@
       };
     };
 
+    # Logrotate
+    services.logrotate = {
+      enable = true;
+      settings."/var/log/traefik/access.log" = {
+        frequency = "monthly";
+        rotate = 0;
+        copytruncate = true;
+      };
+    };
+
     # Service
     services.traefik = {
       enable = true;
