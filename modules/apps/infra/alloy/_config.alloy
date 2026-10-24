@@ -178,3 +178,22 @@ prometheus.scrape "metrics_integrations_integrations_traefik" {
 	forward_to = [prometheus.remote_write.default.receiver]
 	job_name   = "integrations/traefik"
 }
+
+// SECTION
+// Crowdsec Metrics
+discovery.relabel "metrics_integrations_integrations_crowdsec" {
+	targets = [{
+		__address__ = "localhost:8090",
+	}]
+
+	rule {
+		target_label = "instance"
+		replacement  = constants.hostname
+	}
+}
+
+prometheus.scrape "metrics_integrations_integrations_crowdsec" {
+	targets    = discovery.relabel.metrics_integrations_integrations_crowdsec.output
+	forward_to = [prometheus.remote_write.default.receiver]
+	job_name   = "integrations/crowdsec"
+}

@@ -38,9 +38,18 @@
 
         settings = {
           console.enrollKeyFile = config.sops.secrets."crowdsec/console-enroll-key".path;
-          config.api.server = {
-            listen_uri = "127.0.0.1:8089";
-            online_client.credentials_path = "${config.services.crowdsec.settings.config.config_paths.data_dir}/online_api_credentials.yaml";
+          config = {
+            api.server = {
+              listen_uri = "127.0.0.1:8089";
+              online_client.credentials_path = "${config.services.crowdsec.settings.config.config_paths.data_dir}/online_api_credentials.yaml";
+            };
+
+            prometheus = {
+              enabled = true;
+              level = "full";
+              listen_addr = "127.0.0.1";
+              listen_port = 8090;
+            };
           };
           acquisitions = lib.mkIf config.services.traefik.enable [
             {
