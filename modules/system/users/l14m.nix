@@ -22,6 +22,9 @@
         openssh.authorizedKeys.keys = [
           # Main2
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIArv7NBTlJQUYN1tXK85Cp+aAA/kBYeyDYSVTg4my8+V openpgp:0x08F58F22"
+
+          # Main3
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKwdKB488zVf8ikIxqZaiH8c3JVPjjvb5yoMeGYEJGiD openpgp:0xCC2C6CE9"
         ];
       };
     };
