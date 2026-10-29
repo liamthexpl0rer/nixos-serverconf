@@ -101,13 +101,15 @@
         # Cookie secret
         server.cookie_secret_path = config.sops.secrets."headplane/cookie_secret".path;
 
+        # Headscale API connection
+        headscale.api_key_path = config.sops.secrets."headscale/api_key".path;
+
         # OIDC configuration
         oidc = {
           use_pkce = true;
           issuer = "https://${config.my.authelia.domain}";
           client_id = "headplane";
           client_secret_path = config.sops.secrets."headplane/oidc/client_secret".path;
-          headscale_api_key_path = config.sops.secrets."headscale/api_key".path;
         };
       };
     };
