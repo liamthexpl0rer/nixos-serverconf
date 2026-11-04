@@ -248,13 +248,20 @@
     # Crowdsec whitelist
     services.crowdsec.settings.postOverflows.s01Whitelist = [
       {
-        name = "synapse-client-whitelists";
-        description = "Whitelist synapse client application for crawl non static";
+        name = "matrix-whitelist";
+        description = "Whitelist known false positives from Matrix/Synapse clients and federation";
         whitelist = {
-          reason = "synapse-client can trigger FP";
+          reason = "Matrix/Synapse known false positives";
           expression = [
-            ''evt.Overflow.Alert.Scenario == "crowdsecurity/http-crawl-non_statics" and all(evt.Overflow.Alert.Events, {.GetMeta("http_path") startsWith "/_matrix/client/"})''
-            ''evt.Overflow.Alert.Scenario == "crowdsecurity/http-probing" and all(evt.Overflow.Alert.Events, {.GetMeta("http_path") startsWith "/_matrix/client/"})''
+            ''evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-probing' && all(evt.Overflow.Alert.Events, {
+              .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '404' && (
+                .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/rooms/[^/]+/state/m\\.room\\.encryption/?$' ||
+                .GetMeta('http_path') matches '^/_matrix/federation/v1/event/[^/]+$'
+              )
+            })''
+
+            # ''evt.Overflow.Alert.Scenario == "crowdsecurity/http-crawl-non_statics" and all(evt.Overflow.Alert.Events, {.GetMeta("http_path") startsWith "/_matrix/client/"})''
+            # ''evt.Overflow.Alert.Scenario == "crowdsecurity/http-probing" and all(evt.Overflow.Alert.Events, {.GetMeta("http_path") startsWith "/_matrix/client/"})''
           ];
         };
       }
