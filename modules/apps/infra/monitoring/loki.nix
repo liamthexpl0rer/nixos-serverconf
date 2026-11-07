@@ -57,7 +57,7 @@
 
         limits_config = {
           reject_old_samples = true;
-          reject_old_samples_max_age = "168h";
+          reject_old_samples_max_age = "21d";
           retention_period = "30d";
         };
         ruler.alertmanager_url = "http://127.0.0.1:9093";
