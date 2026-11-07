@@ -40,7 +40,7 @@
           console.enrollKeyFile = config.sops.secrets."crowdsec/console-enroll-key".path;
           config = {
             api.server = {
-              listen_uri = "127.0.0.1:8089";
+              listen_uri = "127.0.0.1:8089"; # Only change the port otherwise traefik will break!
               online_client.credentials_path = "${config.services.crowdsec.settings.config.config_paths.data_dir}/online_api_credentials.yaml";
             };
 
