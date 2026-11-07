@@ -98,6 +98,22 @@
       };
     };
 
+    # Automatic system upgrades
+    system.autoUpgrade = {
+      enable = true;
+      flake = "git+https://codeberg.org/liamthexpl0rer/nixos-serverconf?ref=main";
+      flags = [
+        "--print-build-logs"
+      ];
+      dates = "02:45";
+      randomizedDelaySec = "45min";
+      allowReboot = true;
+      rebootWindow = {
+        lower = "03:00";
+        upper = "06:00";
+      };
+    };
+
     # This value determines the NixOS release from which the default
     # settings for stateful data, like file locations and database versions
     # on your system were taken. It‘s perfectly fine and recommended to leave
