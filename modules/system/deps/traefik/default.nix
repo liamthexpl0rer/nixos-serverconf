@@ -23,25 +23,17 @@
       8443
     ];
 
-    # Set folder/file permissions and wait for crowdsec LAPI, if enabled
+    # Create folder and file permissions
     systemd = {
-      services.traefik = lib.mkMerge [
-        {
-          preStart = ''
-            touch ${config.services.traefik.dataDir}/acme.json
-            chmod 600 ${config.services.traefik.dataDir}/acme.json
-          '';
-          serviceConfig = {
-            ExecStartPre = lib.mkBefore [ ];
-          };
-        }
-        (lib.mkIf config.services.crowdsec.enable {
-          after = [ "crowdsec.service" ];
-          wants = [ "crowdsec.service" ];
-          serviceConfig.ExecStartPre =
-            lib.mkBefore [ "${pkgs.bash}/bin/bash -c 'until ${pkgs.curl}/bin/curl -sf -o /dev/null http://${config.services.crowdsec.settings.config.api.server.listen_uri}/v1/decisions; do sleep 1; done'" ];
-        })
-      ];
+      services.traefik = {
+        preStart = ''
+          touch ${config.services.traefik.dataDir}/acme.json
+          chmod 600 ${config.services.traefik.dataDir}/acme.json
+        '';
+        serviceConfig = {
+          ExecStartPre = lib.mkBefore [ ];
+        };
+      };
       tmpfiles.settings."traefik_folders" = {
         "/var/log/traefik" = {
           d.mode = "0755";
