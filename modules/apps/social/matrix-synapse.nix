@@ -257,6 +257,14 @@
               .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '404' && (
                 .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/rooms/[^/]+/state/m\\.room\\.encryption/?$' ||
                 .GetMeta('http_path') matches '^/_matrix/federation/v1/event/[^/]+$'
+              ) ||
+              .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '403' && (
+                .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/sync/?$' ||
+                .GetMeta('http_path') matches '^/_matrix/client/versions' ||
+                .GetMeta('http_path') matches '^/_matrix/client/v1/rooms/[^/]+/hierarchy/?$' ||
+                .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/rooms/[^/]+/(context/[^/]+|messages)/?$' ||
+                .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/user/[^/]+/account_data/[^/]' ||
+                .GetMeta('http_path') matches '^/_matrix/client/v1/media/thumbnail/[^/]+/[^/]+?$'
               )
             })''
 
