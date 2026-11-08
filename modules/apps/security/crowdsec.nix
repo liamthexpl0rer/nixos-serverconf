@@ -57,6 +57,17 @@
               labels.type = "traefik";
             }
           ];
+
+          # Disable scenarios
+          postOverflows.s01Whitelist = [{
+            name = "disable-http-generic-403-bf";
+            whitelist = {
+              reason = "Bouncer feedback-loop amplifier";
+              expression = [''
+                evt.Overflow.Alert.GetScenario() == 'LePresidente/http-generic-403-bf'
+              ''];
+            };
+          }]; 
         };
       };
 
