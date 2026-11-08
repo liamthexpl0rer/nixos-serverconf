@@ -246,68 +246,48 @@
     };
 
     # Crowdsec whitelist
-    services.crowdsec.settings.postOverflows.s01Whitelist = [
-      {
-        name = "matrix-whitelist";
-        description = "Whitelist known false positives from Matrix/Synapse clients and federation";
-        whitelist = {
-          reason = "Matrix/Synapse known false positives";
-          expression = [''
-            evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-probing' && all(evt.Overflow.Alert.Events, {
-              .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '404' && (
-                .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/rooms/[^/]+/state/m\\.room\\.encryption/?$' ||
-                .GetMeta('http_path') matches '^/_matrix/federation/v1/event/[^/]+$'
-              ) ||
-              .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '403' && (
-                .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/sync[?$]' ||
-                .GetMeta('http_path') matches '^/_matrix/client/versions' ||
-                .GetMeta('http_path') matches '^/_matrix/client/(r0|v1|v3)/rooms/[^/]+/(context/[^/]+|hierarchy|messages)/?$' ||
-                .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/user/[^/]+/account_data/[^/]' ||
-                .GetMeta('http_path') matches '^/_matrix/client/v1/media/thumbnail/[^/]+/[^/]+?$'
-              )
-            }) ||
+    services.crowdsec.settings.postOverflows.s01Whitelist = [{
+      name = "matrix-whitelist";
+      description = "Whitelist known false positives from Matrix/Synapse clients and federation";
+      whitelist = {
+        reason = "Matrix/Synapse known false positives";
+        expression = [''
+          evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-probing' && all(evt.Overflow.Alert.Events, {
+            .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '404' && (
+              .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/rooms/[^/]+/state/m\\.room\\.encryption/?$' ||
+              .GetMeta('http_path') matches '^/_matrix/federation/v1/event/[^/]+$'
+            ) ||
+            .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '403' && (
+              .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/sync[?$]' ||
+              .GetMeta('http_path') matches '^/_matrix/client/versions' ||
+              .GetMeta('http_path') matches '^/_matrix/client/(r0|v1|v3)/rooms/[^/]+/(context/[^/]+|hierarchy|messages)/?$' ||
+              .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/user/[^/]+/account_data/[^/]' ||
+              .GetMeta('http_path') matches '^/_matrix/client/v1/media/thumbnail/[^/]+/[^/]+?$' ||
+              .GetMeta('http_path') matches '^/_synapse/admin/v2/users/[^/]' ||
+              .GetMeta('http_path') matches '^/_synapse/admin/v1/statistics/users/[^/]+?$'
+            )
+          }) ||
 
-            evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-crawl-non_statics' && all(evt.Overflow.Alert.Events, {
-              .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '200' && (
-                .GetMeta('http_path') matches '^/_matrix/client/v1/media/thumbnail/[^/]+/[^/]+?$'
-              ) 
-            })
-          ''];
-        };
-      }
-      {
-        name = "synapse-whitelist";
-        description = "Whitelist known false-positives from the synapse admin API";
-        whitelist = {
-          reason = "Synapse admin API false-positives";
-          expression = [''
-            evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-crawl-non_statics' && all(evt.Overflow.Alert.Events, {
-              .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '200' && (
-                .GetMeta('http_path') matches '^/_synapse/admin/(v1|v2)/(users|rooms)/[^/]+' ||
-                .GetMeta('http_path') matches '^/_synapse/admin/v1/statistics/users/([^/]|[^/]+?$)'
-              )
-            }) ||
+          evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-crawl-non_statics' && all(evt.Overflow.Alert.Events, {
+            .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '200' && (
+              .GetMeta('http_path') matches '^/_matrix/client/v1/media/thumbnail/[^/]+/[^/]+?$' ||
+              .GetMeta('http_path') matches '^/_synapse/admin/(v1|v2)/(users|rooms)/[^/]+' ||
+              .GetMeta('http_path') matches '^/_synapse/admin/v1/statistics/users/[^/]+?$'
+            ) 
+          }) ||
 
-            evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-probing' && all(evt.Overflow.Alert.Events, {
-              .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '403' && (
-                .GetMeta('http_path') matches '^/_synapse/admin/v2/users/[^/]' ||
-                .GetMeta('http_path') matches '^/_synapse/admin/v1/statistics/users/[^/]+?$'
-              ) 
-            }) ||
-
-            evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-admin-interface-probing' && all(evt.Overflow.Alert.Events, {
-              .GetMeta('http_verb') == 'OPTIONS' && .GetMeta('http_status') == '403' && (
-                .GetMeta('http_path') matches '^/_synapse/admin/(v1|v2)/(users|rooms)/[^/]' ||
-                .GetMeta('http_path') matches '^/_synapse/admin/v1/statistics/users/[^/]+?$'
-              ) ||
-              .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '404' && (
-                .GetMeta('http_path') matches '^/_synapse/admin/v1/rooms/[^/]+'
-              )
-            })
-          ''];
-        };
-      }
-    ];
+          evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-admin-interface-probing' && all(evt.Overflow.Alert.Events, {
+            .GetMeta('http_verb') == 'OPTIONS' && .GetMeta('http_status') == '403' && (
+              .GetMeta('http_path') matches '^/_synapse/admin/(v1|v2)/(users|rooms)/[^/]' ||
+              .GetMeta('http_path') matches '^/_synapse/admin/v1/statistics/users/[^/]+?$'
+            ) ||
+            .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '404' && (
+              .GetMeta('http_path') matches '^/_synapse/admin/v1/rooms/[^/]+'
+            )
+          })
+        ''];
+      };
+    }];
 
     # Traefik Proxy
     services.traefik = {
