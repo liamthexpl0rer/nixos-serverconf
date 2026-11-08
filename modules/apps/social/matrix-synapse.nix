@@ -252,25 +252,27 @@
         description = "Whitelist known false positives from Matrix/Synapse clients and federation";
         whitelist = {
           reason = "Matrix/Synapse known false positives";
-          expression = [
-            ''evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-probing' && all(evt.Overflow.Alert.Events, {
+          expression = [''
+            evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-probing' && all(evt.Overflow.Alert.Events, {
               .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '404' && (
                 .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/rooms/[^/]+/state/m\\.room\\.encryption/?$' ||
                 .GetMeta('http_path') matches '^/_matrix/federation/v1/event/[^/]+$'
               ) ||
               .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '403' && (
-                .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/sync/?$' ||
+                .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/sync[?$]' ||
                 .GetMeta('http_path') matches '^/_matrix/client/versions' ||
-                .GetMeta('http_path') matches '^/_matrix/client/v1/rooms/[^/]+/hierarchy/?$' ||
-                .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/rooms/[^/]+/(context/[^/]+|messages)/?$' ||
+                .GetMeta('http_path') matches '^/_matrix/client/(r0|v1|v3)/rooms/[^/]+/(context/[^/]+|hierarchy|messages)/?$' ||
                 .GetMeta('http_path') matches '^/_matrix/client/(r0|v3)/user/[^/]+/account_data/[^/]' ||
                 .GetMeta('http_path') matches '^/_matrix/client/v1/media/thumbnail/[^/]+/[^/]+?$'
               )
-            })''
+            }) ||
 
-            # ''evt.Overflow.Alert.Scenario == "crowdsecurity/http-crawl-non_statics" and all(evt.Overflow.Alert.Events, {.GetMeta("http_path") startsWith "/_matrix/client/"})''
-            # ''evt.Overflow.Alert.Scenario == "crowdsecurity/http-probing" and all(evt.Overflow.Alert.Events, {.GetMeta("http_path") startsWith "/_matrix/client/"})''
-          ];
+            evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-crawl-non_statics' && all(evt.Overflow.Alert.Events, {
+              .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '200' && (
+                .GetMeta('http_path') matches '^/_matrix/client/v1/media/thumbnail/[^/]+/[^/]+?$'
+              ) 
+            })
+          ''];
         };
       }
     ];
