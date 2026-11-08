@@ -275,6 +275,38 @@
           ''];
         };
       }
+      {
+        name = "synapse-whitelist";
+        description = "Whitelist known false-positives from the synapse admin API";
+        whitelist = {
+          reason = "Synapse admin API false-positives";
+          expression = [''
+            evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-crawl-non_statics' && all(evt.Overflow.Alert.Events, {
+              .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '200' && (
+                .GetMeta('http_path') matches '^/_synapse/admin/(v1|v2)/(users|rooms)/[^/]+' ||
+                .GetMeta('http_path') matches '^/_synapse/admin/v1/statistics/users/([^/]|[^/]+?$)'
+              )
+            }) ||
+
+            evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-probing' && all(evt.Overflow.Alert.Events, {
+              .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '403' && (
+                .GetMeta('http_path') matches '^/_synapse/admin/v2/users/[^/]' ||
+                .GetMeta('http_path') matches '^/_synapse/admin/v1/statistics/users/[^/]+?$'
+              ) 
+            }) ||
+
+            evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-admin-interface-probing' && all(evt.Overflow.Alert.Events, {
+              .GetMeta('http_verb') == 'OPTIONS' && .GetMeta('http_status') == '403' && (
+                .GetMeta('http_path') matches '^/_synapse/admin/(v1|v2)/(users|rooms)/[^/]' ||
+                .GetMeta('http_path') matches '^/_synapse/admin/v1/statistics/users/[^/]+?$'
+              ) ||
+              .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '404' && (
+                .GetMeta('http_path') matches '^/_synapse/admin/v1/rooms/[^/]+'
+              )
+            })
+          ''];
+        };
+      }
     ];
 
     # Traefik Proxy
