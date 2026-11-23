@@ -13,21 +13,15 @@
         (lib.filter (lib.hasSuffix "config.json"))
         lib.head
       ];
-      radicle-explorer = pkgs.radicle-explorer.overrideAttrs (old: {
-        postPatch = (old.postPatch or "") + ''
-          cat > config/local.json <<'EOF'
+      radicle-explorer = pkgs.radicle-explorer.withConfig {
+        preferredSeeds = [
           {
-            "preferredSeeds": [
-              {
-                "hostname": "rad.liamthexpl0rer.de",
-                "port": 443,
-                "scheme": "https"
-              }
-            ]
+            hostname = "rad.liamthexpl0rer.de";
+            port = 443;
+            scheme = "https";
           }
-          EOF
-        '';
-      });
+        ];
+      };
     in
     {
       # SOPS secrets
