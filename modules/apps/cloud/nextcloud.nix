@@ -109,7 +109,7 @@
 
       # Cron container
       virtualisation.oci-containers.containers."nextcloud-cron" = {
-        image = "nextcloud:34.0.5";
+        image = "nextcloud:35.0.3";
         volumes = [
           "/etc/localtime:/etc/localtime:ro"
           "nextcloud-data:/var/www/html"
@@ -185,7 +185,7 @@
 
       # Nextcloud
       virtualisation.oci-containers.containers."nextcloud-server" = {
-        image = "nextcloud:34.0.5";
+        image = "nextcloud:35.0.3";
         environmentFiles = [ config.sops.templates."nextcloud.env".path ];
         environment = {
           "NEXTCLOUD_ADMIN_USER" = "admin";
