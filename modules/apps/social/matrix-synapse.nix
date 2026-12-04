@@ -193,7 +193,7 @@
 
     # Fix for missing environment variable (needs PR)
     systemd.services.lk-jwt-service.environment = {
-      LIVEKIT_FULL_ACCESS_HOMESERVERS = config.my.synapse.domain;
+      LIVEKIT_FULL_ACCESS_HOMESERVERS = config.my.synapse.server_name;
     };
 
     # NGINX Configuration
@@ -220,7 +220,7 @@
             return 200 '{
               "m.homeserver": {
                   "base_url": "https://${config.my.synapse.domain}"
-              },
+              }
             }';
           '';
           "/.well-known/matrix/support".extraConfig = ''
