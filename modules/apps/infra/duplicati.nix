@@ -19,6 +19,9 @@
     # Set environment variables
     systemd.services.duplicati.serviceConfig = {
       EnvironmentFile = config.sops.templates."duplicati.env".path;
+
+      # Needs to be fixed upstream
+      StateDirectoryMode = "0700";
     };
 
     # Configuration

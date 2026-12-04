@@ -191,6 +191,11 @@
       livekitUrl = "wss://${config.my.synapse.domain}/livekit/sfu";
     };
 
+    # Fix for missing environment variable (needs PR)
+    systemd.services.lk-jwt-service.environment = {
+      LIVEKIT_FULL_ACCESS_HOMESERVERS = config.my.synapse.domain;
+    };
+
     # NGINX Configuration
     services.nginx = {
       enable = true;
