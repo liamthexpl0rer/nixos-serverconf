@@ -8,15 +8,6 @@
       ...
     }:
     {
-      disabledModules = [
-        "services/security/crowdsec.nix"
-        "services/security/crowdsec-firewall-bouncer.nix"
-      ];
-      imports = [
-        "${inputs.nixpkgs-crowdsec}/nixos/modules/services/security/crowdsec/default.nix"
-        "${inputs.nixpkgs-crowdsec}/nixos/modules/services/security/crowdsec-firewall-bouncer.nix"
-      ];
-
       # SOPS secrets
       sops.secrets = {
         "crowdsec/console-enroll-key" = { };
@@ -25,7 +16,6 @@
       # Crowdsec configuration
       services.crowdsec = {
         enable = true;
-        package = inputs.nixpkgs-crowdsec.legacyPackages.${pkgs.stdenv.hostPlatform.system}.crowdsec;
 
         hub.collections = [
           "crowdsecurity/linux"
@@ -59,15 +49,19 @@
           ];
 
           # Disable scenarios
-          postOverflows.s01Whitelist = [{
-            name = "disable-http-generic-403-bf";
-            whitelist = {
-              reason = "Bouncer feedback-loop amplifier";
-              expression = [''
-                evt.Overflow.Alert.GetScenario() == 'LePresidente/http-generic-403-bf'
-              ''];
-            };
-          }]; 
+          postOverflows.s01Whitelist = [
+            {
+              name = "disable-http-generic-403-bf";
+              whitelist = {
+                reason = "Bouncer feedback-loop amplifier";
+                expression = [
+                  ''
+                    evt.Overflow.Alert.GetScenario() == 'LePresidente/http-generic-403-bf'
+                  ''
+                ];
+              };
+            }
+          ];
         };
       };
 
