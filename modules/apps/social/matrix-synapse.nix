@@ -280,8 +280,9 @@
 
               evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-crawl-non_statics' && all(evt.Overflow.Alert.Events, {
                 .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '200' && (
-                  .GetMeta('http_path') matches '^/_matrix/client/v1/media/thumbnail/[^/]+/[^/]+?$' ||
-                  .GetMeta('http_path') matches '^/_matrix/client/v3/rooms/[^/]+/context/[^/]+?$' ||
+                  .GetMeta('http_path') matches '^/_matrix/client/v1/media/(thumbnail|download)/[^/]+/[^/]+?$' ||
+                  .GetMeta('http_path') matches '^/_matrix/client/v1/rooms/[^/]+/relations/[^/]+/m.replace?$' ||
+                  .GetMeta('http_path') matches '^/_matrix/client/v3/rooms/[^/]+/(context|event)/[^/]+?$' ||
                   .GetMeta('http_path') matches '^/_synapse/admin/(v1|v2)/(users|rooms)/[^/]+' ||
                   .GetMeta('http_path') matches '^/_synapse/admin/v1/statistics/users/[^/]+?$'
                 ) 
