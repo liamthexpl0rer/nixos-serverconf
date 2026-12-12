@@ -1,0 +1,34 @@
+name: Update flake.lock
+
+on:
+  schedule:
+    - cron: "0 23 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  update-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      - name: Clone repository
+        run: |
+          git clone --single-branch --branch main \
+            "https://x-access-token:${FORGEJO_TOKEN}@git.l14mx.de/liamthexpl0rer/nixos-serverconf.git" repo
+        env:
+          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+
+      - name: Update flake.lock
+        run: |
+          cd repo
+          nix flake update --commit-lock-file
+          nix build .#nixosConfigurations.l14m-server-1.config.system.build.toplevel
+      
+      - name: Push to repo
+        run: |
+          git push origin main
+        env:
+          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
