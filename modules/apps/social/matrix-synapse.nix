@@ -265,6 +265,7 @@
               evt.Overflow.Alert.GetScenario() == 'crowdsecurity/http-probing' && all(evt.Overflow.Alert.Events, {
                 .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '404' && (
                   .GetMeta('http_path') matches '^/_matrix/client/v3/rooms/[^/]+/state/m\\.room\\.encryption/?$' ||
+                  .GetMeta('http_path') matches '^/_matrix/client/v1/media/thumbnail/[^/]+/[^/]+?$' ||
                   .GetMeta('http_path') matches '^/_matrix/federation/v1/event/[^/]+$' ||
                   .GetMeta('http_path') matches '^/_synapse/admin/v1/rooms/[^/]'
                 ) ||
