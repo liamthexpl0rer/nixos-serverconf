@@ -56,10 +56,20 @@
       enable = true;
       dynamicConfigOptions.http = {
         # Vaultwarden router
-        routers.vaultwarden = {
-          service = "vaultwarden";
-          entrypoints = [ "websecure" ];
-          rule = "Host(`${config.my.vaultwarden.domain}`)";
+        routers = {
+          vaultwarden-admin = {
+            service = "vaultwarden";
+            entrypoints = [ "websecure" ];
+            priority = 100;
+            rule = "Host(`${config.my.vaultwarden.domain}`) && Path(`/admin`)";
+            middlewares = [ "authelia@file" ];
+          };
+          vaultwarden = {
+            service = "vaultwarden";
+            entrypoints = [ "websecure" ];
+            priority = 10;
+            rule = "Host(`${config.my.vaultwarden.domain}`) && !PathPrefix(`/admin`)";
+          };
         };
 
         # Vaultwarden service
