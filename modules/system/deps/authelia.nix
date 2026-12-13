@@ -100,8 +100,10 @@
             disable = false;
             display_name = "Authelia";
             enable_passkey_login = true;
+            experimental_enable_passkey_uv_two_factors = true; # Unsupported. Satisfy two_factor policy
             attestation_conveyance_preference = "indirect";
             timeout = "60s";
+            filtering.prohibit_backup_eligibility = true; # Deny synchronized passkeys
           };
 
           # Authorization
