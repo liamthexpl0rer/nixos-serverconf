@@ -12,7 +12,7 @@
       settings = {
         homeserverUrl = "http://localhost:8008";
         managementRoom = "#moderation:${config.my.synapse.server_name}";
-        
+
         noop = false;
         autojoinOnlyIfManager = true;
         roomStateBackingStore.enabled = true;
@@ -50,11 +50,13 @@
         routers.draupnir = {
           rule = "Host(`${config.my.synapse.domain}`) && PathRegexp(`^/_matrix/client/(r0|v3)/rooms/[^/]*/report/`)";
           entryPoints = [ "websecure" ];
-          middlewares = [ "draupnir-report" ];
+          middlewares = [ "draupnir" ];
           service = "draupnir";
           priority = 1000;
         };
-        services.draupnir.loadbalancer.servers = [ { url = "http://localhost:${config.services.draupnir.settings.web.port}"; } ];
+        services.draupnir.loadbalancer.servers = [
+          { url = "http://localhost:${config.services.draupnir.settings.web.port}"; }
+        ];
       };
     };
   };

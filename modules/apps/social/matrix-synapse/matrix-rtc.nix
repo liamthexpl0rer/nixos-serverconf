@@ -8,7 +8,7 @@
       '';
     };
 
-    services.matrix-synapse.settings = { 
+    services.matrix-synapse.settings = {
       # Element Call/MatrixRTC
       matrix_rtc.transports = [
         {
@@ -78,6 +78,6 @@
           ];
         };
       };
-    }; 
+    };
   };
 }
