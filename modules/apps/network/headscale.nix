@@ -98,9 +98,12 @@
       enable = true;
 
       settings = {
-        # Cookie secret
-        server.cookie_secret_path = config.sops.secrets."headplane/cookie_secret".path;
-
+        # Server configuration
+        server = {
+          cookie_secret_path = config.sops.secrets."headplane/cookie_secret".path;
+          base_url = "https://${config.my.headplane.domain}";
+        };
+        
         # Headscale API connection
         headscale.api_key_path = config.sops.secrets."headscale/api_key".path;
 
