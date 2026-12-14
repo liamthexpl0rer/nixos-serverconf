@@ -11,43 +11,37 @@
         "synapse/oidc/client_secret_digest" = { };
 
         # Synapse secrets
-        "synapse/secret/livekit_api_key" = { };
         "synapse/secret/registration_shared_secret" = { };
         "synapse/secret/macaroon_secret_key" = { };
         "synapse/secret/form_secret" = { };
       };
-      templates = {
-        "synapse-secrets.yaml" = {
-          owner = "matrix-synapse";
-          content = ''
-            registration_shared_secret: ${config.sops.placeholder."synapse/secret/registration_shared_secret"}
-            macaroon_secret_key: ${config.sops.placeholder."synapse/secret/macaroon_secret_key"}
-            form_secret: ${config.sops.placeholder."synapse/secret/form_secret"}
+      templates."synapse-secrets.yaml" = {
+        owner = "matrix-synapse";
+        content = ''
+          registration_shared_secret: ${config.sops.placeholder."synapse/secret/registration_shared_secret"}
+          macaroon_secret_key: ${config.sops.placeholder."synapse/secret/macaroon_secret_key"}
+          form_secret: ${config.sops.placeholder."synapse/secret/form_secret"}
 
-            email:
-              smtp_pass: ${config.sops.placeholder."mail/smtp/password"}
-              notif_from: "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>"
+          email:
+            smtp_pass: ${config.sops.placeholder."mail/smtp/password"}
+            notif_from: "Your Friendly %(app)s homeserver <${config.my.mail.smtp.from_address}@${config.my.mail.smtp.from_domain}>"
 
-            oidc_providers:
-              - idp_id: authelia
-                idp_name: Authelia
-                discover: true
-                pkce_method: "always"
-                issuer: https://${config.my.authelia.domain}
-                client_id: matrix-synapse
-                client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
-                scopes:
-                  - openid
-                  - profile
-                  - email
-                user_mapping_provider:
-                  config:
-                    localpart_template: "{{ user.preferred_username }}"
-                    display_name_template: "{{ user.name|capitalize }}"
-          '';
-        };
-        "synapse-livekit-secret.txt".content = ''
-          matrix: ${config.sops.placeholder."synapse/secret/livekit_api_key"}
+          oidc_providers:
+            - idp_id: authelia
+              idp_name: Authelia
+              discover: true
+              pkce_method: "always"
+              issuer: https://${config.my.authelia.domain}
+              client_id: matrix-synapse
+              client_secret: ${config.sops.placeholder."synapse/oidc/client_secret"}
+              scopes:
+                - openid
+                - profile
+                - email
+              user_mapping_provider:
+                config:
+                  localpart_template: "{{ user.preferred_username }}"
+                  display_name_template: "{{ user.name|capitalize }}"
         '';
       };
     };
@@ -157,43 +151,7 @@
           validation_token_lifetime = "15m";
           invite_client_location = "https://app.cinny.in";
         };
-
-        # Element Call/MatrixRTC
-        matrix_rtc.transports = [
-          {
-            type = "livekit";
-            livekit_service_url = "https://${config.my.synapse.domain}/livekit/jwt";
-          }
-        ];
-
-        # Experimental features
-        experimental_features = {
-          msc3266_enabled = true;
-          msc4222_enabled = true;
-        };
       };
-    };
-
-    # MatrixRTC
-    services.livekit = {
-      enable = true;
-      openFirewall = true;
-      keyFile = config.sops.templates."synapse-livekit-secret.txt".path;
-      settings = {
-        room.auto_create = false;
-        rtc.use_external_ip = true;
-      };
-    };
-    services.lk-jwt-service = {
-      enable = true;
-      port = 8666;
-      keyFile = config.sops.templates."synapse-livekit-secret.txt".path;
-      livekitUrl = "wss://${config.my.synapse.domain}/livekit/sfu";
-    };
-
-    # Fix for missing environment variable (needs PR)
-    systemd.services.lk-jwt-service.environment = {
-      LIVEKIT_FULL_ACCESS_HOMESERVERS = config.my.synapse.server_name;
     };
 
     # NGINX Configuration
@@ -304,11 +262,6 @@
     services.traefik = {
       enable = true;
       dynamicConfigOptions.http = {
-        middlewares = {
-          strip-livekit-jwt.stripPrefix.prefixes = [ "/livekit/jwt" ];
-          strip-livekit-sfu.stripPrefix.prefixes = [ "/livekit/sfu" ];
-        };
-
         routers = {
           # Synapse routers
           synapse-nginx = {
@@ -321,33 +274,11 @@
             entrypoints = "websecure";
             rule = "Host(`${config.my.synapse.domain}`)";
           };
-
-          # MatrixRTC/Livekit routers
-          synapse-livekit-jwt = {
-            service = "synapse-livekit-jwt";
-            entrypoints = "websecure";
-            rule = "Host(`${config.my.synapse.domain}`) && PathPrefix(`/livekit/jwt`)";
-            middlewares = [ "strip-livekit-jwt" ];
-          };
-          synapse-livekit-sfu = {
-            service = "synapse-livekit-sfu";
-            entrypoints = "websecure";
-            rule = "Host(`${config.my.synapse.domain}`) && PathPrefix(`/livekit/sfu`)";
-            middlewares = [ "strip-livekit-sfu" ];
-          };
         };
         services = {
           #Synapse services
           synapse-nginx.loadbalancer.servers = [ { url = "http://localhost:8888"; } ];
           synapse-server.loadbalancer.servers = [ { url = "http://localhost:8008"; } ];
-
-          # MatrixRTC/Livekit services
-          synapse-livekit-jwt.loadbalancer.servers = [
-            { url = "http://localhost:${toString config.services.lk-jwt-service.port}"; }
-          ];
-          synapse-livekit-sfu.loadbalancer.servers = [
-            { url = "http://localhost:${toString config.services.livekit.settings.port}"; }
-          ];
         };
       };
     };
