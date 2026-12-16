@@ -98,6 +98,11 @@
       };
     };
 
+    # Don't accept RAs
+    boot.kernel.sysctl = {
+      "net.ipv6.conf.ens3.accept_ra" = 0;
+    };
+
     # Automatic system upgrades
     system.autoUpgrade = {
       enable = true;
