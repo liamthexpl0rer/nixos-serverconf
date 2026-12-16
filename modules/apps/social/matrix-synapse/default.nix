@@ -234,6 +234,9 @@
                   .GetMeta('http_path') matches '^/_matrix/client/v1/media/thumbnail/[^/]+/[^/]+?$' ||
                   .GetMeta('http_path') matches '^/_synapse/admin/v2/users/[^/]' ||
                   .GetMeta('http_path') matches '^/_synapse/admin/v1/statistics/users/[^/]+?$'
+                ) ||
+                .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '400' && (
+                  .GetMeta('http_path') matches '^/_matrix/client/v1/media/thumbnail/[^/]+/[^/]+?$'
                 )
               })
             ''
@@ -250,6 +253,7 @@
                 .GetMeta('http_verb') == 'GET' && .GetMeta('http_status') == '200' && (
                   .GetMeta('http_path') matches '^/_matrix/client/v3/sync\\?[^/]+?$' ||
                   .GetMeta('http_path') matches '^/_matrix/client/v3/profile/[^/]+?$' ||
+                  .GetMeta('http_path') matches '^/_matrix/client/v1/media/thumbnail/[^/]+/[^/]+?$' ||
                   .GetMeta('http_path') matches '^/_matrix/client/v1/rooms/[^/]+/relations/[^/]+/m.replace?$' ||
                   .GetMeta('http_path') matches '^/_matrix/client/v3/rooms/[^/]+/(context|event)/[^/]+?$' ||
                   .GetMeta('http_path') matches '^/_synapse/admin/(v1|v2)/(users|rooms)/[^/]+' ||
