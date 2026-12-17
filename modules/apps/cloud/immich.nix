@@ -57,7 +57,7 @@
           rule = "Host(`${config.my.immich.domain}`)";
         };
 
-        services.forgejo.loadbalancer.servers = [
+        services.immich.loadbalancer.servers = [
           { url = "http://localhost:${toString cfg.port}"; }
         ];
       };
