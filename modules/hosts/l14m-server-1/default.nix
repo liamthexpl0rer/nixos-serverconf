@@ -32,7 +32,6 @@
     my = {
       # SLD and subdomains
       domain = "liamthexpl0rer.de";
-      domain2 = "l14mx.de";
       synapse.server_name = "l14mx.de";
       synapse.domain = "chat.l14mx.de";
       linkstack.domain = "me.liamthexpl0rer.de";

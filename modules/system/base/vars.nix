@@ -13,10 +13,6 @@
           type = types.nullOr types.str;
           default = null;
         };
-        domain2 = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-        };
 
         # Mail
         mail = {
@@ -40,10 +36,6 @@
 
         authelia = {
           domain = str;
-          domain2 = mkOption {
-            type = types.nullOr types.str;
-            default = null;
-          };
           oidcClients = mkOption {
             type = types.listOf (types.attrsOf types.anything);
             default = [ ];
@@ -81,10 +73,7 @@
         loki.domain = mkDefault "loki.${config.my.domain}";
         prometheus.domain = mkDefault "prometheus.${config.my.domain}";
 
-        authelia = {
-          domain = mkDefault "auth.${config.my.domain}";
-          domain2 = mkDefault (if config.my.domain2 == null then null else "auth.${config.my.domain2}");
-        };
+        authelia.domain = mkDefault "auth.${config.my.domain}";
 
         headscale.domain = mkDefault "headscale.${config.my.domain}";
         headplane.domain = mkDefault "headplane.${config.my.domain}";
