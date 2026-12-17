@@ -33,6 +33,7 @@
         grafana.domain = str;
         loki.domain = str;
         prometheus.domain = str;
+        uptime-kuma.domain = str;
 
         authelia = {
           domain = str;
@@ -61,6 +62,8 @@
 
         vaultwarden.domain = str;
         send.domain = str;
+        immich.domain = str;
+        forgejo.domain = str;
         nextcloud.domain = str;
       };
 
@@ -72,6 +75,7 @@
         grafana.domain = mkDefault "grafana.${config.my.domain}";
         loki.domain = mkDefault "loki.${config.my.domain}";
         prometheus.domain = mkDefault "prometheus.${config.my.domain}";
+        uptime-kuma.domain = mkDefault "uptime-kuma.${config.my.domain}";
 
         authelia.domain = mkDefault "auth.${config.my.domain}";
 
@@ -93,6 +97,8 @@
 
         vaultwarden.domain = mkDefault "vault.${config.my.domain}";
         send.domain = mkDefault "send.${config.my.domain}";
+        immich.domain = mkDefault "immich.${config.my.domain}";
+        forgejo.domain = mkDefault "forgejo.${config.my.domain}";
         nextcloud.domain = mkDefault "cloud.${config.my.domain}";
       };
     };
