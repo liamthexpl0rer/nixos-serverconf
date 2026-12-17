@@ -10,12 +10,12 @@
       l14m
 
       # --- Core services ---
-      # alloy
+      alloy
 
       # --- Optional services ---
       # emby
       forgejo
-      immich
+      # immich
       nextcloud
       uptime-kuma
       vaultwarden
