@@ -35,7 +35,7 @@
       synapse.server_name = "l14mx.de";
       synapse.domain = "chat.l14mx.de";
       linkstack.domain = "me.liamthexpl0rer.de";
-      send.domain = "send.l14mx.de";
+      send.domain = "send.liamthexpl0rer.de";
       nextcloud.domain = "nak-cloud.l14mx.de";
 
       # Global mail variables
