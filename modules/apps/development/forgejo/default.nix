@@ -3,6 +3,7 @@
   let
     cfg = config.services.forgejo;
     srv = cfg.settings.server;
+    inherit (lib.lists) head;
   in
   {
     # SOPS secrets
@@ -64,6 +65,7 @@
           ROOT_URL = "https://${config.my.forgejo.domain}/";
           HTTP_ADDR = "localhost";
           HTTP_PORT = 3000;
+          SSH_PORT = head config.services.openssh.ports;
         };
         oauth2_client = {
           REGISTER_EMAIL_CONFIRM = "disable";
