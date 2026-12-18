@@ -25,7 +25,7 @@
         client_id = "Yn9R2tEMU2zeDLBU4EnxlilVdzpUsnYqNnfv7DiaTd0lP7vsSih0Knh45gYt4LWz3Msz~oc6";
         client_name = "Vaultwarden";
         client_secret = config.sops.placeholder."vaultwarden/oidc/client_secret_digest";
-        token_endpoint_auth_method = "client_secret_post";
+        token_endpoint_auth_method = "client_secret_basic";
         public = false;
         authorization_policy = "admin_only";
         require_pkce = true;
