@@ -1,6 +1,11 @@
 {
   flake.modules.nixos.forgejo =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       cfg = config.services.forgejo;
       srv = cfg.settings.server;
@@ -32,7 +37,7 @@
           authorization_policy = "admin_only";
           require_pkce = true;
           pkce_challenge_method = "S256";
-          redirect_uris = [ "https://${config.my.forgejo.domain}/user/oauth2/callback" ];
+          redirect_uris = [ "https://${config.my.forgejo.domain}/user/oauth2/Authelia/callback" ];
           scopes = [
             "openid"
             "profile"
@@ -40,24 +45,40 @@
           ];
         }
       ];
-      systemd.services.forgejo.preStart =
-        let
-          adminCmd = "${lib.getExe cfg.package}";
-          runner-secret = config.sops.secrets."forgejo/runner/secret".path;
-        in
-        ''
-          # OAuth2 configuration
-          ${adminCmd} admin auth add-oauth --name "Authelia" --provider "OpenID Connect" \
-            --key "${cfg.user}" \
-            --secret "$(cat ${config.sops.secrets."forgejo/oidc/client_secret".path})" \
-            --auto-discover-url "https://${config.my.authelia.domain}/.well-known/openid-configuration" \
-            --icon-url "https://${config.my.authelia.domain}/favicon.ico" \
-            --skip-local-2fa
+      systemd.services.forgejo = {
+        path = [ pkgs.gawk ];
+        preStart =
+          let
+            adminCmd = "${lib.getExe cfg.package}";
+            runner-secret = config.sops.secrets."forgejo/runner/secret".path;
+          in
+          ''
+            # OAuth2 configuration
+            auth_id="$(${adminCmd} admin auth list | awk -F'\t' '$2 == "Authelia" {print $1}')"
+            if [ -z "$auth_id" ]; then
+              ${adminCmd} admin auth add-oauth --name "Authelia" --provider "openidConnect" \
+                --key "${cfg.user}" \
+                --secret "$(cat ${config.sops.secrets."forgejo/oidc/client_secret".path})" \
+                --auto-discover-url "https://${config.my.authelia.domain}/.well-known/openid-configuration" \
+                --icon-url "https://${config.my.authelia.domain}/favicon.ico" \
+                --scopes openid --scopes profile --scopes email \
+                --skip-local-2fa
+            else
+              ${adminCmd} admin auth update-oauth --name "Authelia" --provider "openidConnect" \
+                --id "$auth_id" \
+                --key "${cfg.user}" \
+                --secret "$(cat ${config.sops.secrets."forgejo/oidc/client_secret".path})" \
+                --auto-discover-url "https://${config.my.authelia.domain}/.well-known/openid-configuration" \
+                --icon-url "https://${config.my.authelia.domain}/favicon.ico" \
+                --scopes openid --scopes profile --scopes email \
+                --skip-local-2fa
+            fi
 
-          # Runner registration
-          ${adminCmd} forgejo-cli actions register --name "local" \
-            --secret-file "${runner-secret}"
-        '';
+            # Runner registration
+            ${adminCmd} forgejo-cli actions register --name "local" \
+              --secret-file "${runner-secret}"
+          '';
+      };
 
       services.forgejo = {
         enable = true;
