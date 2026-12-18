@@ -1,11 +1,11 @@
-{ config, pkgs, ... }: {
+outer@{ config, pkgs, ... }: {
 
-  flake.modules.nixos."hosts/l14m-raspi-1" = { lib, pkgs, ... }: {
+  flake.modules.nixos."hosts/l14m-raspi-1" = { lib, pkgs, config, ... }: {
     imports = [
       # Include the results of the hardware scan.
       ./_hardware-configuration.nix
     ]
-    ++ (with config.flake.modules.nixos; [
+    ++ (with outer.config.flake.modules.nixos; [
       # --- Users ---
       l14m
 
@@ -44,6 +44,24 @@
 
     # Disable browsable documentation
     documentation.nixos.enable = false;
+
+    # Mount NFS share into Nextcloud (if used)
+    my.nextcloud.dataDir = "/mnt/unraid/nextcloud";
+    fileSystems."/mnt/unraid/nextcloud" =
+      lib.mkIf (config.virtualisation.oci-containers.containers ? "nextcloud-server")
+        {
+          device = "unraid.home.arpa:/mnt/user/appfiles/nextcloud";
+          fsType = "nfs";
+          options = [
+            "rw"
+            "nfsvers=3"
+            "hard"
+            "timeo=600"
+            "_netdev"
+            "x-systemd.automount"
+            "x-systemd.idle-timeout=600"
+          ];
+        };
 
     # Network configuration
     networking = {

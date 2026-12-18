@@ -100,6 +100,9 @@
         volumes = [
           "/etc/localtime:/etc/localtime:ro"
           "nextcloud-data:/var/www/html"
+        ]
+        ++ lib.optionals (config.my.nextcloud.dataDir != null) [
+          "${config.my.nextcloud.dataDir}:/var/www/html/data"
         ];
         networks = [ "nextcloud_backend" ];
         dependsOn = [
@@ -196,6 +199,9 @@
         volumes = [
           "/etc/localtime:/etc/localtime:ro"
           "nextcloud-data:/var/www/html"
+        ]
+        ++ lib.optionals (config.my.nextcloud.dataDir != null) [
+          "${config.my.nextcloud.dataDir}:/var/www/html/data"
         ];
         networks = [ "nextcloud_backend" ];
         labels = {

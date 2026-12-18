@@ -46,6 +46,14 @@
         headscale.domain = str;
         headplane.domain = str;
 
+        nextcloud = {
+          domain = str;
+          dataDir = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+          };
+        };
+
         synapse = {
           domain = str;
           server_name = str;
@@ -64,7 +72,6 @@
         send.domain = str;
         immich.domain = str;
         forgejo.domain = str;
-        nextcloud.domain = str;
       };
 
       # Default options with reference
