@@ -26,6 +26,7 @@
       # SLD and subdomains
       domain = "l14mx.de";
       forgejo.domain = "git.l14mx.de";
+      uptime-kuma.domain = "status.l14mx.de";
 
       # Global mail variables
       mail = {
