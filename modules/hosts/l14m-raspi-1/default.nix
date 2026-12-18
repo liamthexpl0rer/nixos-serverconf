@@ -44,7 +44,7 @@
     # Disable browsable documentation
     documentation.nixos.enable = false;
 
-     # Network configuration
+    # Network configuration
     networking = {
       # DNS Servers
       nameservers = [

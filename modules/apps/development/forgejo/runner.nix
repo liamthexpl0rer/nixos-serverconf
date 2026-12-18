@@ -14,7 +14,7 @@
           server.connections.forgejo = {
             url = "https://localhost:${toString config.services.forgejo.settings.server.HTTP_PORT}";
             uuid = "61303266-3762-6137-3866-663039373638";
-            token_url = config.sops.secrets."forgejo/runner/secret".path;
+            token_url = "/run/credentials/forgejo-runner-default.service/runner-secret";
           };
           runner.labels = [
             # Native execution on the host
@@ -25,6 +25,12 @@
           ];
         };
       };
+    };
+
+    systemd.services.forgejo-runner-default = {
+      serviceConfig.LoadCredential = [
+        "runner-secret:${config.sops.secrets."forgejo/runner/secret".path}"
+      ];
     };
   };
 }

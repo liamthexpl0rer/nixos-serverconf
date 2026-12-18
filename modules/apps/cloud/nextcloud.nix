@@ -204,8 +204,7 @@
           "traefik.http.middlewares.nextcloud_redirectregex.redirectregex.replacement" =
             "https://\${1}/remote.php/dav";
           "traefik.http.routers.nextcloud.entrypoints" = "websecure";
-          "traefik.http.routers.nextcloud.middlewares" =
-            "nextcloud_redirectregex@docker, default@file, crowdsec@file";
+          "traefik.http.routers.nextcloud.middlewares" = "nextcloud_redirectregex@docker";
           "traefik.http.routers.nextcloud.rule" = "Host(`${config.my.nextcloud.domain}`)";
           "traefik.http.routers.nextcloud.tls" = "true";
           "traefik.http.routers.nextcloud.tls.certresolver" = "actalis";

@@ -22,6 +22,6 @@
           { url = "http://localhost:${config.services.uptime-kuma.settings.PORT}"; }
         ];
       };
-    }; 
+    };
   };
 }
