@@ -105,8 +105,10 @@
               http = {
                 tls.certResolver = "actalis";
                 middlewares = [
-                  "crowdsec@file"
                   "default@file"
+                ]
+                ++ lib.optionals config.services.crowdsec.enable [
+                  "crowdsec@file"
                 ];
               };
               forwardedHeaders.trustedIPs = [ "$BUNNY_TRUSTED_IPS" ];
@@ -116,8 +118,10 @@
               http = {
                 tls.certResolver = "actalis";
                 middlewares = [
-                  "crowdsec@file"
                   "default@file"
+                ]
+                ++ lib.optionals config.services.crowdsec.enable [
+                  "crowdsec@file"
                 ];
               };
               forwardedHeaders.trustedIPs = [ "$BUNNY_TRUSTED_IPS" ];
