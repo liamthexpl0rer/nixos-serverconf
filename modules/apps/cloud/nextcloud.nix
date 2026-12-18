@@ -76,6 +76,8 @@
         script = ''
           SECRET=$(cat "$CREDENTIALS_DIRECTORY/oidc_secret")
           docker exec -u www-data nextcloud-server php occ app:install user_oidc || true
+          docker exec -u www-data nextcloud-server php occ config:system:set \
+            allow_local_remote_servers --type=boolean --value=true
           docker exec -u www-data nextcloud-server php occ user_oidc:provider Authelia \
             --clientid="nextcloud" \
             --clientsecret="$SECRET" \
