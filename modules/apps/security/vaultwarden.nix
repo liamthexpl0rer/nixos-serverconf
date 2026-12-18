@@ -66,7 +66,7 @@
         # SSO
         SSO_ENABLED = true;
         SSO_AUTHORITY = "https://${config.my.authelia.domain}";
-        SSO_SCOPES="openid profile email offline_access";
+        SSO_SCOPES = "openid profile email offline_access";
         SSO_CLIENT_ID = "Yn9R2tEMU2zeDLBU4EnxlilVdzpUsnYqNnfv7DiaTd0lP7vsSih0Knh45gYt4LWz3Msz~oc6";
       };
     };

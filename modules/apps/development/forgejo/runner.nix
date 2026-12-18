@@ -12,9 +12,9 @@
         enable = true;
         settings = {
           server.connections.forgejo = {
-            url = "https://localhost:${toString config.services.forgejo.settings.server.HTTP_PORT}";
+            url = "http://localhost:${toString config.services.forgejo.settings.server.HTTP_PORT}";
             uuid = "61303266-3762-6137-3866-663039373638";
-            token_url = "/run/credentials/forgejo-runner-default.service/runner-secret";
+            token_url = "file:///run/credentials/forgejo-runner-default.service/runner-secret";
           };
           runner.labels = [
             # Native execution on the host
