@@ -7,7 +7,7 @@ on:
 
 jobs:
   update-lock:
-    runs-on: native
+    runs-on: nix-docker
     env:
       NIX_CONFIG: "experimental-features = nix-command flakes"
     steps:
