@@ -7,7 +7,7 @@ on:
 
 jobs:
   update-lock:
-    runs-on: dind-nix
+    runs-on: native
     env:
       NIX_CONFIG: "experimental-features = nix-command flakes"
     steps:
@@ -19,7 +19,7 @@ jobs:
       - name: Clone repository
         run: |
           git clone --single-branch --branch main \
-            "http://x-access-token:${FORGEJO_TOKEN}@forgejo:3000/liamthexpl0rer/nixos-serverconf.git" repo
+            "http://x-access-token:${FORGEJO_TOKEN}@localhost:3000/l14m/nixos-serverconf.git" repo
         env:
           FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
 

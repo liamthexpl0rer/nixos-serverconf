@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.forgejo = { config, ... }: {
+  flake.modules.nixos.forgejo = { config, pkgs, ... }: {
     # Secrets
     sops.secrets = {
       "forgejo/runner/secret" = { };
@@ -28,6 +28,7 @@
     };
 
     systemd.services.forgejo-runner-default = {
+      path = [ pkgs.nix ];
       serviceConfig.LoadCredential = [
         "runner-secret:${config.sops.secrets."forgejo/runner/secret".path}"
       ];
