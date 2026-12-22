@@ -52,6 +52,11 @@
       #media-session.enable = true;
     };
 
+    # Auto-logout
+    services.logind.settings.Login = {
+      StopIdleSessionSec = "5min";
+    };
+
     environment.sessionVariables = {
       TERM = "xterm";
     };
