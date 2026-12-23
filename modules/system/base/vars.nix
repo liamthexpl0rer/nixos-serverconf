@@ -54,6 +54,16 @@
           };
         };
 
+        emby = {
+          domain = str;
+          dataDir = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+          };
+        };
+
+        immich.domain = str;
+
         synapse = {
           domain = str;
           server_name = str;
@@ -70,7 +80,6 @@
 
         vaultwarden.domain = str;
         send.domain = str;
-        immich.domain = str;
         forgejo.domain = str;
       };
 
@@ -107,6 +116,7 @@
         immich.domain = mkDefault "immich.${config.my.domain}";
         forgejo.domain = mkDefault "forgejo.${config.my.domain}";
         nextcloud.domain = mkDefault "cloud.${config.my.domain}";
+        emby.domain = mkDefault "emby.${config.my.domain}";
       };
     };
 }
