@@ -18,6 +18,7 @@
           client_id = cfg.user;
           client_name = "Immich";
           client_secret = config.sops.placeholder."immich/oidc/client_secret_digest";
+          token_endpoint_auth_method = "client_secret_basic";
           public = false;
           authorization_policy = "admin_only";
           require_pkce = true;
@@ -43,6 +44,7 @@
             clientId = cfg.user;
             clientSecret._secret = config.sops.secrets."immich/oidc/client_secret".path;
             issuerUrl = "https://${config.my.authelia.domain}";
+            endSessionEndpoint = "https://${config.my.authelia.domain}/logout?rd=https://${config.my.immich.domain}/";
           };
         };
       };
