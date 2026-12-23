@@ -37,6 +37,7 @@
           "email"
           "offline_access"
         ];
+        response_types = [ "code" ];
       }
     ];
 
