@@ -63,14 +63,7 @@ outer@{ config, pkgs, ... }: {
         };
 
     # Network configuration
-    networking = {
-      hostName = hostConfig.name;
-
-      networkmanager = {
-        enable = true;
-      };
-      useDHCP = false;
-    };
+    networking.networkmanager.enable = true;
 
     # Automatic system upgrades
     system.autoUpgrade = {
