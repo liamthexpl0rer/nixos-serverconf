@@ -1,11 +1,11 @@
 {
-  flake.modules.nixos."hosts/l14m-raspi-1" = { config, ... }: {
+  flake.modules.nixos."hosts/l14m-raspi-1" = { lib, config, ... }: {
     # Mount NFS shares
     my = {
       nextcloud.dataDir = "/mnt/unraid/nextcloud";
       emby.dataDir = "/mnt/unraid/emby";
     };
-    
+
     fileSystems = {
       "${config.my.nextcloud.dataDir}" = lib.mkIf (config.virtualisation.oci-containers.containers ? "nextcloud-server") {
         device = "unraid.home.arpa:/mnt/user/appfiles/nextcloud";
