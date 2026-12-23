@@ -33,7 +33,7 @@
           "traefik.http.routers.emby.rule" = "Host(`${config.my.emby.domain}`)";
           "traefik.http.routers.emby.tls" = "true";
           "traefik.http.routers.emby.tls.certresolver" = "actalis";
-          "traefik.http.services.emby.loadbalancer.server.port" = "80";
+          "traefik.http.services.emby.loadbalancer.server.port" = "8096";
         };
         log-driver = "journald";
       };
