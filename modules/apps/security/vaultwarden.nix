@@ -92,21 +92,21 @@
         routers = {
           vaultwarden-admin = {
             service = "vaultwarden";
-            entrypoints = [ "websecure" ];
+            entryPoints = [ "websecure" ];
             priority = 100;
             rule = "Host(`${config.my.vaultwarden.domain}`) && Path(`/admin`)";
             middlewares = [ "authelia@file" ];
           };
           vaultwarden = {
             service = "vaultwarden";
-            entrypoints = [ "websecure" ];
+            entryPoints = [ "websecure" ];
             priority = 10;
             rule = "Host(`${config.my.vaultwarden.domain}`) && !PathPrefix(`/admin`)";
           };
         };
 
         # Vaultwarden service
-        services.vaultwarden.loadbalancer.servers = [
+        services.vaultwarden.loadBalancer.servers = [
           { url = "http://localhost:${toString config.services.vaultwarden.config.ROCKET_PORT}"; }
         ];
       };

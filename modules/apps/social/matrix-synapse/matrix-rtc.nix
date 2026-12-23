@@ -57,23 +57,23 @@
           # MatrixRTC/Livekit routers
           synapse-livekit-jwt = {
             service = "synapse-livekit-jwt";
-            entrypoints = "websecure";
+            entryPoints = [ "websecure" ];
             rule = "Host(`${config.my.synapse.domain}`) && PathPrefix(`/livekit/jwt`)";
             middlewares = [ "strip-livekit-jwt" ];
           };
           synapse-livekit-sfu = {
             service = "synapse-livekit-sfu";
-            entrypoints = "websecure";
+            entryPoints = [ "websecure" ];
             rule = "Host(`${config.my.synapse.domain}`) && PathPrefix(`/livekit/sfu`)";
             middlewares = [ "strip-livekit-sfu" ];
           };
         };
         services = {
           # MatrixRTC/Livekit services
-          synapse-livekit-jwt.loadbalancer.servers = [
+          synapse-livekit-jwt.loadBalancer.servers = [
             { url = "http://localhost:${toString config.services.lk-jwt-service.port}"; }
           ];
-          synapse-livekit-sfu.loadbalancer.servers = [
+          synapse-livekit-sfu.loadBalancer.servers = [
             { url = "http://localhost:${toString config.services.livekit.settings.port}"; }
           ];
         };

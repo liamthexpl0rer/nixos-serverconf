@@ -14,11 +14,11 @@
       dynamicConfigOptions.http = {
         routers.uptime-kuma = {
           service = "uptime-kuma";
-          entrypoints = [ "websecure" ];
+          entryPoints = [ "websecure" ];
           rule = "Host(`${config.my.uptime-kuma.domain}`)";
         };
 
-        services.uptime-kuma.loadbalancer.servers = [
+        services.uptime-kuma.loadBalancer.servers = [
           { url = "http://localhost:${config.services.uptime-kuma.settings.PORT}"; }
         ];
       };

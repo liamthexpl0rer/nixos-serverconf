@@ -118,11 +118,11 @@
         dynamicConfigOptions.http = {
           routers.forgejo = {
             service = "forgejo";
-            entrypoints = [ "websecure" ];
+            entryPoints = [ "websecure" ];
             rule = "Host(`${config.my.forgejo.domain}`)";
           };
 
-          services.forgejo.loadbalancer.servers = [
+          services.forgejo.loadBalancer.servers = [
             { url = "http://localhost:${toString srv.HTTP_PORT}"; }
           ];
         };

@@ -70,12 +70,12 @@
       dynamicConfigOptions.http = {
         routers.loki = {
           service = "loki";
-          entrypoints = [ "websecure" ];
+          entryPoints = [ "websecure" ];
           middlewares = [ "loki-auth@file" ];
           rule = "Host(`${config.my.loki.domain}`)";
         };
 
-        services.loki.loadbalancer.servers = [
+        services.loki.loadBalancer.servers = [
           { url = "http://127.0.0.1:${toString config.services.loki.configuration.server.http_listen_port}"; }
         ];
 

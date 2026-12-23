@@ -278,19 +278,19 @@
           # Synapse routers
           synapse-nginx = {
             service = "synapse-nginx";
-            entrypoints = "websecure";
+            entryPoints = [ "websecure" ];
             rule = "Host(`${config.my.synapse.server_name}`)";
           };
           synapse-server = {
             service = "synapse-server";
-            entrypoints = "websecure";
+            entryPoints = [ "websecure" ];
             rule = "Host(`${config.my.synapse.domain}`)";
           };
         };
         services = {
           #Synapse services
-          synapse-nginx.loadbalancer.servers = [ { url = "http://localhost:8888"; } ];
-          synapse-server.loadbalancer.servers = [ { url = "http://localhost:8008"; } ];
+          synapse-nginx.loadBalancer.servers = [ { url = "http://localhost:8888"; } ];
+          synapse-server.loadBalancer.servers = [ { url = "http://localhost:8008"; } ];
         };
       };
     };

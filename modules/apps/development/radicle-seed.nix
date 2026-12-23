@@ -145,22 +145,22 @@
           routers = {
             radicle-api = {
               service = "radicle-api";
-              entrypoints = [ "websecure" ];
+              entryPoints = [ "websecure" ];
               rule = "Host(`${config.my.radicle.domains.web}`) && (PathPrefix(`/api`) || PathPrefix(`/raw`) || PathRegexp(`^/[^/]+\\.git(/|$)`))";
               priority = 100;
             };
             radicle-explorer = {
               service = "radicle-explorer";
-              entrypoints = [ "websecure" ];
+              entryPoints = [ "websecure" ];
               rule = "Host(`${config.my.radicle.domains.web}`)";
               priority = 10;
             };
           };
           services = {
-            radicle-api.loadbalancer.servers = [
+            radicle-api.loadBalancer.servers = [
               { url = "http://localhost:${toString config.services.radicle.httpd.listenPort}"; }
             ];
-            radicle-explorer.loadbalancer.servers = [ { url = "http://localhost:8081"; } ];
+            radicle-explorer.loadBalancer.servers = [ { url = "http://localhost:8081"; } ];
           };
         };
       };

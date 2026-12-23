@@ -126,25 +126,25 @@
           # Headscale router
           headscale = {
             service = "headscale";
-            entrypoints = [ "websecure-8443" ];
+            entryPoints = [ "websecure-8443" ];
             rule = "Host(`${config.my.headscale.domain}`)";
           };
 
           # Headplane router
           headplane = {
             service = "headplane";
-            entrypoints = "websecure";
+            entryPoints = [ "websecure" ];
             rule = "Host(`${config.my.headplane.domain}`) && PathPrefix(`/admin`)";
           };
         };
         services = {
           # Headscale service
-          headscale.loadbalancer.servers = [
+          headscale.loadBalancer.servers = [
             { url = "http://localhost:${toString config.services.headscale.port}"; }
           ];
 
           # Headplane service
-          headplane.loadbalancer.servers = [
+          headplane.loadBalancer.servers = [
             { url = "http://localhost:${toString config.services.headplane.settings.server.port}"; }
           ];
         };

@@ -213,7 +213,7 @@
         routers = {
           prometheus = {
             service = "prometheus";
-            entrypoints = [ "websecure" ];
+            entryPoints = [ "websecure" ];
             middlewares = [ "prometheus-auth@file" ];
             rule = "Host(`${config.my.prometheus.domain}`)";
           };
@@ -221,19 +221,19 @@
           # temporarily
           alertmanager = {
             service = "alertmanager";
-            entrypoints = [ "websecure" ];
+            entryPoints = [ "websecure" ];
             middlewares = [ "authelia@file" ];
             rule = "Host(`alerts.liamthexpl0rer.de`)";
           };
         };
 
         services = {
-          prometheus.loadbalancer.servers = [
+          prometheus.loadBalancer.servers = [
             { url = "http://127.0.0.1:${toString config.services.prometheus.port}"; }
           ];
 
           # temporarily
-          alertmanager.loadbalancer.servers = [
+          alertmanager.loadBalancer.servers = [
             { url = "http://localhost:${toString config.services.prometheus.alertmanager.port}"; }
           ];
         };

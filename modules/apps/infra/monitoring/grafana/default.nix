@@ -137,12 +137,12 @@
           # Grafana router
           routers.grafana = {
             service = "grafana";
-            entrypoints = [ "websecure" ];
+            entryPoints = [ "websecure" ];
             rule = "Host(`${config.my.grafana.domain}`)";
           };
 
           # Grafana service
-          services.grafana.loadbalancer.servers = [
+          services.grafana.loadBalancer.servers = [
             { url = "http://127.0.0.1:${toString config.services.grafana.settings.server.http_port}"; }
           ];
         };

@@ -54,11 +54,11 @@
         dynamicConfigOptions.http = {
           routers.immich = {
             service = "immich";
-            entrypoints = [ "websecure" ];
+            entryPoints = [ "websecure" ];
             rule = "Host(`${config.my.immich.domain}`)";
           };
 
-          services.immich.loadbalancer.servers = [
+          services.immich.loadBalancer.servers = [
             { url = "http://localhost:${toString cfg.port}"; }
           ];
         };

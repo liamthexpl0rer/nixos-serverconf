@@ -42,14 +42,14 @@
         # Duplicati router
         routers.duplicati = {
           service = "duplicati";
-          entrypoints = "websecure";
+          entryPoints = [ "websecure" ];
           rule = "Host(`${config.my.duplicati.domain}`)";
           middlewares = [ "authelia@file" ];
           tls.certresolver = "letsencrypt";
         };
 
         # Duplicati service
-        services.duplicati.loadbalancer.servers = [ { url = "http://localhost:8200"; } ];
+        services.duplicati.loadBalancer.servers = [ { url = "http://localhost:8200"; } ];
       };
     };
   };
