@@ -54,7 +54,6 @@ outer@{ config, pkgs, ... }: {
           fsType = "nfs";
           options = [
             "rw"
-            "nfsvers=3"
             "hard"
             "timeo=600"
             "_netdev"
