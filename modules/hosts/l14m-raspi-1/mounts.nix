@@ -23,7 +23,7 @@
         device = "unraid.home.arpa:/mnt/user/media";
         fsType = "nfs";
         options = [
-          "rw"
+          "ro"
           "hard"
           "timeo=600"
           "_netdev"
