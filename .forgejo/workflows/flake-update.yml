@@ -7,14 +7,14 @@ on:
 
 jobs:
   update-lock:
-    runs-on: nix-docker
+    runs-on: nix-native
     env:
       NIX_CONFIG: "experimental-features = nix-command flakes"
     steps:
       - name: Install git
         run: |
           git config --global user.name "forgejo-runner"
-          git config --global user.email "runner@l14mx.de"
+          git config --global user.email "noreply@l14mx.de"
 
       - name: Clone repository
         run: |
