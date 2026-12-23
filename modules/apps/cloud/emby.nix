@@ -22,9 +22,6 @@
         volumes = [
           "/etc/localtime:/etc/localtime:ro"
           "emby-data:/config"
-        ]
-        ++ lib.optionals (config.my.emby.dataDir != null) [
-          "${config.my.emby.dataDir}:/mnt:ro"
         ];
         networks = [ "nextcloud_backend" ];
         labels = {

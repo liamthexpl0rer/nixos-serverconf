@@ -54,14 +54,7 @@
           };
         };
 
-        emby = {
-          domain = str;
-          dataDir = mkOption {
-            type = types.nullOr types.str;
-            default = null;
-          };
-        };
-
+        emby.domain = str;
         immich.domain = str;
 
         synapse = {

@@ -41,6 +41,23 @@ outer@{ config, pkgs, ... }: {
       };
     };
 
+    # Mount NFS shares
+    my.nextcloud.dataDir = "/mnt/unraid/nextcloud";
+    fileSystems = {
+      "${config.my.nextcloud.dataDir}" = lib.mkIf (config.virtualisation.oci-containers.containers ? "nextcloud-server") {
+        device = "unraid.home.arpa:/mnt/user/appfiles/nextcloud";
+        fsType = "nfs";
+        options = [
+          "rw"
+          "hard"
+          "timeo=600"
+          "_netdev"
+          "x-systemd.automount"
+          "x-systemd.idle-timeout=600"
+        ];
+      };
+    }; 
+
     # Disable browsable documentation
     documentation.nixos.enable = false;
 
