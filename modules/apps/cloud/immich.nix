@@ -44,7 +44,6 @@
             clientSecret._secret = config.sops.secrets."immich/oidc/client_secret".path;
             issuerUrl = "https://${config.my.authelia.domain}";
           };
-          passwordLogin.enabled = false;
         };
       };
 
