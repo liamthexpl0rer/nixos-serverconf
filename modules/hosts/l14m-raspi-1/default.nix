@@ -62,41 +62,6 @@ outer@{ config, pkgs, ... }: {
           ];
         };
 
-    # Network configuration
-    networking = {
-      # DNS Servers
-      nameservers = [
-        "10.0.20.1"
-        "fdfc:c648:4940:14::1"
-      ];
-
-      # Static IPs
-      interfaces.end0 = {
-        ipv6.addresses = [
-          {
-            address = "fdfc:c648:4940:14::13";
-            prefixLength = 64;
-          }
-        ];
-        ipv4.addresses = [
-          {
-            address = "10.0.20.13";
-            prefixLength = 24;
-          }
-        ];
-      };
-
-      # Default Gateways
-      defaultGateway = {
-        address = "10.0.20.1";
-        interface = "end0";
-      };
-      defaultGateway6 = {
-        address = "fdfc:c648:4940:14::1";
-        interface = "end0";
-      };
-    };
-
     # Automatic system upgrades
     system.autoUpgrade = {
       enable = true;
