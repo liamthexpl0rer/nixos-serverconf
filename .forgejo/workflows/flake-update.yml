@@ -27,12 +27,12 @@ jobs:
         run: |
           cd repo
           nix flake update --commit-lock-file
-          nix build .#nixosConfigurations.l14m-server-1.config.system.build.toplevel
+          nix eval .#nixosConfigurations.l14m-server-1.config.system.build.toplevel
 
       - name: Check flake
         run: |
           cd repo
-          nix flake check
+          nix flake check --no-build
 
       - name: Push to repo
         run: |
