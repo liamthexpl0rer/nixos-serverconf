@@ -14,7 +14,7 @@ outer@{ config, pkgs, ... }: {
       # --- Optional services ---
       emby
       forgejo
-      # immich
+      immich
       nextcloud
       uptime-kuma
       vaultwarden
